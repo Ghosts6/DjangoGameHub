@@ -84,10 +84,12 @@ class HubTests(TestCase):
             self.assertEqual(self.answer("yes").status_code, 400)
             self.assertIn("question", self.answer("start_game").json())
             self.assertEqual(self.answer("guess_yes").status_code, 400)
+            self.assertIn("question", self.answer("no").json())
             self.assertEqual(self.answer("yes").json(), {"guess": "Someone"})
-            self.assertEqual(len(ask.call_args.args[0]), 3)
+            self.assertEqual(len(ask.call_args.args[0]), 5)
             self.assertTrue(self.answer("guess_yes").json()["success"])
-            self.assertEqual(self.answer("start_game").status_code, 429)
+            self.assertEqual(self.answer("start_game").status_code, 200)
+            self.assertEqual(self.answer("no").status_code, 429)
             self.assertEqual(ask.call_count, 2)
 
     @patch("app.akinator.next_question", return_value="")
@@ -96,8 +98,10 @@ class HubTests(TestCase):
         with self.settings(
             OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1
         ):
-            self.assertEqual(self.answer("start_game").status_code, 502)
-            self.assertNotIn("ai_history", self.client.session)
+            self.answer("start_game")
+            original = self.client.session["ai_history"]
+            self.assertEqual(self.answer("no").status_code, 502)
+            self.assertEqual(original, self.client.session["ai_history"])
 
     def start_round(self):
         response = self.client.post("/", {"selected_game": "snake"}, follow=True)
@@ -155,9 +159,10 @@ class HubTests(TestCase):
                 "app.akinator.next_question",
                 side_effect=["GUESS: Someone", "Is the character real?"],
             ) as ask,
-            patch("app.akinator.MAX_TURNS", 2),
+            patch("app.akinator.MAX_TURNS", 3),
         ):
-            self.assertIn("guess", self.answer("start_game").json())
+            self.answer("start_game")
+            self.assertIn("guess", self.answer("no").json())
             self.assertEqual(self.answer("no").status_code, 400)
             self.assertIn("question", self.answer("guess_no").json())
             self.assertEqual(self.answer("yes").status_code, 400)
@@ -298,7 +303,6 @@ class HubTests(TestCase):
             self.assertEqual(self.answer("start_game", model="other").status_code, 400)
             ask.assert_not_called()
             ask.side_effect = [
-                "Is it real?",
                 "<b>bad?</b>",
                 "GUESS: ",
                 "A? B?",
@@ -307,7 +311,7 @@ class HubTests(TestCase):
             self.assertEqual(self.answer("start_game").status_code, 200)
             history = self.client.session["ai_history"]
             for _ in range(4):
-                self.assertEqual(self.answer("yes").status_code, 502)
+                self.assertEqual(self.answer("no").status_code, 502)
                 self.assertEqual(self.client.session["ai_history"], history)
 
     @patch("app.akinator.next_question", return_value="Is it real?")
@@ -323,7 +327,7 @@ class HubTests(TestCase):
             for _ in range(5):
                 self.assertEqual(self.answer("start_game").status_code, 200)
             self.assertEqual(self.answer("start_game").status_code, 429)
-            self.assertEqual(ask.call_count, 35)
+            self.assertEqual(ask.call_count, 29)
 
     def test_flappy_bonus_score_bound(self):
         response = self.client.post("/", {"selected_game": "flappy_bird"}, follow=True)
@@ -345,3 +349,51 @@ class HubTests(TestCase):
     def test_footer_requires_secure_link(self):
         with self.settings(DEVELOPER_URL="javascript:void(0)"):
             self.assertNotContains(self.client.get("/"), "javascript:void")
+
+    @patch("app.akinator.next_question")
+    def test_roster_questions_use_confirmed_game_and_save_calls(self, ask):
+        self.client.force_login(User.objects.create_user(self.name))
+        ask.return_value = "Does your hero use a bow?"
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1
+        ):
+            self.answer("start_game")
+            for word in ("multiplayer", "MOBA", "Dota 2"):
+                self.assertIn(word, self.answer("yes").json()["question"])
+            self.assertIn("League of Legends", self.answer("no").json()["question"])
+            self.assertIn("bow", self.answer("no").json()["question"])
+            self.assertEqual(ask.call_count, 1)
+            self.assertEqual(len(ask.call_args.args[0]), 11)
+            self.assertEqual(self.answer("no").status_code, 429)
+
+    @patch("app.akinator.next_question")
+    def test_mounted_heroes_accept_rejections_and_resume_ai(self, ask):
+        self.client.force_login(User.objects.create_user(self.name))
+        ask.side_effect = [
+            "Does the hero fly?",
+        ]
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=3
+        ):
+            self.answer("start_game")
+            for word in (
+                "multiplayer",
+                "MOBA",
+                "Dota 2",
+                "female",
+                "range",
+                "mount",
+                "glaives",
+            ):
+                self.assertIn(word, self.answer("yes").json()["question"])
+            self.assertEqual(self.answer("yes").json(), {"guess": "Luna"})
+            self.assertTrue(self.answer("guess_yes").json()["success"])
+            ask.assert_not_called()
+            self.answer("start_game")
+            for _ in range(7):
+                self.answer("yes")
+            for name in ("Luna", "Mirana", "Snapfire"):
+                self.assertEqual(self.answer("yes").json(), {"guess": name})
+                reply = self.answer("guess_no").json()
+            self.assertEqual(reply, {"question": "Does the hero fly?"})
+            self.assertEqual(ask.call_count, 1)

@@ -230,13 +230,15 @@ def akinator(request):
             status=429,
             headers={"Retry-After": "60"},
         )
-    if not ai.reserve_call():
-        return JsonResponse(
-            {"error": "Daily game budget reached. Try again after midnight UTC."},
-            status=429,
-        )
+    reply = ai.roster_question(history)
+    if reply is None:
+        if not ai.reserve_call():
+            return JsonResponse(
+                {"error": "Daily game budget reached. Try again after midnight UTC."},
+                status=429,
+            )
 
-    reply = ai.next_question(history)
+        reply = ai.next_question(history)
     is_guess = reply.startswith("GUESS:")
     text = reply.removeprefix("GUESS:").strip()
     if not ai.valid_reply(reply):
