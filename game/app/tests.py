@@ -52,3 +52,34 @@ class HubTests(TestCase):
         self.assertEqual(Guest.objects.get().session_key, "")
         self.client.post("/logout/")
         self.assertRedirects(self.client.get("/snake/"), "/")
+
+    def test_ai_requires_login_and_opt_in(self):
+        self.assertEqual(self.answer("start_game").status_code, 403)
+        self.client.force_login(User.objects.create_user(self.name))
+        with self.settings(AI_DAILY_LIMIT=0):
+            self.assertEqual(self.answer("start_game").status_code, 503)
+
+    def answer(self, answer, **extra):
+        return self.client.post("/akinator/", {"answer": answer, **extra}, content_type="application/json")
+
+    @patch("app.akinator.next_question")
+    def test_ai_history_confirmation_and_quota(self, ask):
+        self.client.force_login(User.objects.create_user(self.name))
+        ask.side_effect = ["Is the character real?", "GUESS: Someone"]
+        with self.settings(OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=2):
+            self.assertEqual(self.answer("start_game", history=[]).status_code, 400)
+            self.assertEqual(self.answer("yes").status_code, 400)
+            self.assertIn("question", self.answer("start_game").json())
+            self.assertEqual(self.answer("guess_yes").status_code, 400)
+            self.assertEqual(self.answer("yes").json(), {"guess": "Someone"})
+            self.assertEqual(len(ask.call_args.args[0]), 3)
+            self.assertEqual(self.answer("guess_yes").json(), {"success": True})
+            self.assertEqual(self.answer("start_game").status_code, 429)
+            self.assertEqual(ask.call_count, 2)
+
+    @patch("app.akinator.next_question", return_value="")
+    def test_ai_provider_failure(self, ask):
+        self.client.force_login(User.objects.create_user(self.name))
+        with self.settings(OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1):
+            self.assertEqual(self.answer("start_game").status_code, 502)
+            self.assertNotIn("ai_history", self.client.session)

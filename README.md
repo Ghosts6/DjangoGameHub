@@ -50,7 +50,7 @@ Frontend: HTML, CSS, JavaScript, Particles.js
     - Generate a fresh `SECRET_KEY` using the command in the template.
     - Set `ALLOWED_HOSTS` to the local address you open in your browser, without its port.
     - Set `DEBUG=True` for local development so Django serves the game assets.
-    - Leave `OPENAI_API_KEY` blank unless you want to play Akinator. API requests may incur charges.
+    - Akinator is off by default. To opt in, set `OPENAI_API_KEY`, a Chat Completions model in `OPENAI_MODEL`, and a positive `AI_DAILY_LIMIT` for all players combined. Sign in to play. The limit counts requests, including failed attempts, and does not cap spending.
 
     Django creates a local SQLite database during migration by default. For PostgreSQL, create an empty local database and set `PGDATABASE` to its name. The driver reads the standard libpq connection variables. Verify the database selection before migrating.
 

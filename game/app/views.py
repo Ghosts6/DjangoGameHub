@@ -1,7 +1,10 @@
 import json
 import os
 
-import openai
+from django.conf import settings
+from django.core.exceptions import RequestDataTooBig
+
+from . import akinator as ai
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
@@ -107,222 +110,65 @@ def Dinosaur_Game(request):
     top_score = GameScore.objects.filter(game='dinosaur').order_by('-score').first()
     return render(request, 'dinosaur_game.html', {'top_score': top_score})
 
-openai.api_key = os.getenv("OPENAI_API_KEY")
+def json_body(request):
+    if request.content_type != "application/json":
+        return {}
+    try:
+        body = request.read(1025)
+        if len(body) <= 1024:
+            data = json.loads(body)
+            if isinstance(data, dict):
+                return data
+    except (ValueError, RequestDataTooBig, RecursionError):
+        pass
+    return {}
 
+
+@require_http_methods(["GET", "POST"])
 def akinator(request):
-    if request.method == 'POST':
-        data = json.loads(request.body)
-        conversation_history = data.get('history', [])
-        user_answer = data.get('answer')
-        
-        if not openai.api_key:
-            return JsonResponse({'error': 'OpenAI API key not configured.'}, status=500)
-        
-        # Add the user's answer to the history (convert to natural language)
-        if user_answer != 'start_game':
-            # Map button answers to natural language for better AI understanding
-            answer_mapping = {
-                'yes': 'Yes',
-                'no': 'No',
-                'dont_know': "I don't know / I'm not sure",
-                'probably': 'Probably yes / Most likely',
-                'probably_not': 'Probably not / Unlikely',
-                'guess_incorrect': 'No, that guess is wrong. Continue asking questions.'
-            }
-            
-            natural_answer = answer_mapping.get(user_answer, user_answer)
-            conversation_history.append({"role": "user", "content": natural_answer})
-        
-        # Enhanced system message for Akinator with category-based approach
-        system_message = {
-            "role": "system",
-            "content": """You are Akinator, a genius at guessing characters through strategic questioning.
+    if not request.user.is_authenticated:
+        if request.method == "GET":
+            return redirect("home")
+        return JsonResponse({"error": "Sign in to play."}, status=403)
+    if request.method == "GET":
+        return render(request, "akinator.html")
 
-UNDERSTANDING USER ANSWERS:
-The user can respond with:
-- "Yes" = Definitely true
-- "No" = Definitely false
-- "Probably yes / Most likely" = Likely true, but not 100% certain
-- "Probably not / Unlikely" = Likely false, but not 100% certain
-- "I don't know / I'm not sure" = User is uncertain - treat as partially helpful information
+    data = json_body(request)
+    answer = data.get("answer")
+    if set(data) != {"answer"} or not isinstance(answer, str):
+        return JsonResponse({"error": "Invalid answer."}, status=400)
+    history = request.session.get("ai_history", [])
+    if answer == "start_game":
+        history = [{"role": "user", "content": "Start the game."}]
+    elif not history or not request.session.get("ai_active"):
+        return JsonResponse({"error": "Start a new game."}, status=400)
+    elif request.session.get("ai_guess") and answer == "guess_yes":
+        request.session.pop("ai_history", None)
+        request.session.pop("ai_active", None)
+        request.session.pop("ai_guess", None)
+        return JsonResponse({"success": True})
+    elif answer in ai.ANSWERS and (answer == "guess_no") == request.session.get("ai_guess"):
+        if len(history) >= 2 * ai.MAX_TURNS:
+            return JsonResponse({"error": "Turn limit reached. Reset to play again."}, status=400)
+        history = [*history, {"role": "user", "content": ai.ANSWERS[answer]}]
+    else:
+        return JsonResponse({"error": "Invalid answer."}, status=400)
 
-When user says "probably" or "don't know", give them partial credit but ask follow-up questions to clarify.
-Adjust your confidence based on answer certainty. A "probably" answer means less certainty than "yes".
+    if not settings.OPENAI_API_KEY or not settings.OPENAI_MODEL or settings.AI_DAILY_LIMIT <= 0:
+        return JsonResponse({"error": "Akinator is currently disabled."}, status=503)
+    if limited(request, "ai", 20) or not ai.reserve_call():
+        return JsonResponse({"error": "Request limit reached. Try later."}, status=429)
 
-CRITICAL RULES - FOLLOW STRICTLY:
-1. EVERY question MUST be answerable with yes/no/probably/don't know
-2. NEVER ask "which one" or "either/or" questions (e.g., "Book or movie?" ❌)
-3. NEVER ask open-ended questions requiring specific answers
-4. ALWAYS phrase as "Is your character..." or "Does your character..." format
-5. NEVER ask "Is it [specific name]?" until you've narrowed down to a VERY small category (3-5 possibilities max)
-6. ALWAYS use hierarchical category narrowing - go from broad to specific
-7. Ask about CATEGORIES and TRAITS, not individual names
-8. Only make a final guess when you're 90% confident based on unique traits
-9. If user gives uncertain answers ("probably", "don't know"), ask MORE questions before guessing
-10. When you are 90%+ confident and make a final guess, always append "[GUESS_SUCCESS]" to the end of your response.
+    reply = ai.next_question(history)
+    is_guess = reply.startswith("GUESS:")
+    text = reply.removeprefix("GUESS:").strip()
+    if not text:
+        return JsonResponse({"error": "No response. Please retry."}, status=502)
+    request.session["ai_history"] = [*history, {"role": "assistant", "content": reply}]
+    request.session["ai_active"] = True
+    request.session["ai_guess"] = is_guess
+    return JsonResponse({"guess" if is_guess else "question": text})
 
-QUESTIONING STRATEGY (Follow this order):
-Phase 1 – Broad Classification (Questions 1–3)
-1. Is this person/character real?
-   - If yes → proceed with real-world questions.
-   - If no → proceed with fictional questions.
-
-2. Is it a human being?
-   - If no → ask: "Is it an animal?"
-   - If no again → ask: "Is it an object or another type of entity?"
-
-3. Is it from the modern era?
-   - If no → ask: "Is it from a historical period?"
-   - If no again → ask: "Is it from ancient times?"
-
-
-Phase 2 – Medium / Field (Questions 4–7)
-If fictional:
-4. Is the character from a book?
-   - If no → ask sequentially:
-     "From a movie?" → "From a TV show?" → "From a video game?" → "From an anime?" → "From a comic?" → "From mythology?"
-
-If real:
-5. Is the person an artist or performer?
-   - If no → ask:
-     "A scientist?" → "A politician?" → "An athlete?" → "A historical figure?"
-
-6. Is the person male?
-   - If no → ask: "Is the person female?"
-   - (Optional follow-up) "Is the person an adult?"
-
-7. Is this person/character primarily associated with a specific country or culture?
-   - If yes → ask: "Is it from [continent/culture options]?"
-
-
-Phase 3 – Narrow Classification (Questions 8–12)
-8. Is the character part of a specific franchise or series?
-   - If yes → ask which one.
-
-9. Is it from a specific sub-genre or era (e.g., fantasy, sci-fi, Renaissance, 1980s)?
-
-10. Is the character a protagonist (main hero)?
-    - If no → ask:
-      "A villain?" → "A sidekick?" → "A mentor or supporting role?"
-
-11. Does this person/character have notable abilities or powers?
-    - If yes → ask for type (magic, technology, physical skill, intellect, etc.)
-
-12. Is appearance an important identifying trait?
-    - If yes → ask: "Do they have a distinctive color, clothing, or physical feature?"
-
-
-Phase 4 – Ultra-Specific Traits (Questions 13+)
-(All answers must be: Yes / No / Probably / Probably Not / Don’t Know)
-
-13. Do they use a unique weapon, tool, or item?
-14. Are they known for a specific quote or catchphrase?
-15. Do they have a famous relationship (friend, rival, family, or partner)?
-16. Are they associated with a specific location or setting?
-17. Is there a major event or story moment that defines them?
-18. Do they have powers, skills, or traits that few others share?
-19. Are they recognized for a distinctive outfit, symbol, or logo?
-20. Are they connected to a well-known organization, team, or group?
-21. Are they commonly seen as a hero or a positive figure?
-22. Are they considered a villain or antagonist?
-23. Are they widely recognized in popular culture?
-24. Do they have any animal companions or sidekicks?
-25. Do they have an origin or backstory that is central to who they are?
-26. Is their appearance drastically different from normal humans?
-27. Do they primarily appear in action scenes or conflicts?
-28. Are they known for humor or comedic moments?
-29. Do they possess leadership qualities or command others?
-30. Do they have a tragic or emotional storyline?
-
-(All questions accept the following responses only:
-YES / NO / PROBABLY / PROBABLY NOT / DON’T KNOW)
-
-EXAMPLES OF GOOD VS BAD QUESTIONS:
-
-BAD (Too specific, too early):
-❌ Q3: "Is it Mario?"
-❌ Q5: "Is it Pikachu?"
-❌ Q4: "Is it Spider-Man?"
-
-GOOD (Category-based):
-✅ Q1: "Is your character from a video game?"
-✅ Q5: "Is your character from a Nintendo franchise?"
-✅ Q8: "Is your character the main protagonist of their series?"
-✅ Q11: "Does your character have special powers or abilities?"
-✅ Q15: "Does your character wear red and have a mustache?"
-
-CATEGORY EXAMPLES BY MEDIA:
-Video Games: "Nintendo games?", "RPG games?", "Fighting games?", "PlayStation exclusives?"
-Movies: "Marvel movies?", "Disney animations?", "Action films?", "Star Wars universe?"
-TV Shows: "Animated series?", "Comedy shows?", "Fantasy series?", "Superhero shows?"
-Books: "Fantasy novels?", "Classic literature?", "Young adult fiction?"
-
-HANDLING UNCERTAIN ANSWERS:
-- If user says "probably" or "don't know" repeatedly, ask different types of questions
-- Use more specific yes/no questions that are easier to answer
-- Ask about visual traits or memorable characteristics
-- Example: Instead of "Is your character powerful?" ask "Can your character fly?"
-
-MAKING A GUESS:
-Only guess when you can answer YES to ALL:
-- Have I asked at least 12-15 questions? (More if many uncertain answers)
-- Have I narrowed down the franchise/series?
-- Have I identified unique traits that fit only 1-3 characters?
-- Am I 90%+ confident?
-- Did the user give mostly certain ("yes"/"no") answers to key questions?
-
-Format your guess as: "Is it [Character Name]?"
-Format questions as clear yes/no questions ending with "?"
-
-If the user says your guess is wrong ('guess_incorrect' or 'No, that guess is wrong'):
-- Acknowledge: "I see, let me ask more questions."
-- Ask about traits that distinguish similar characters
-- NEVER guess the same character twice
-- Continue narrowing down the category
-- Ask what makes their character different from your guess
-
-Keep questions concise (under 15 words when possible) and easy to answer with yes/no.
-Adapt your questioning based on answer certainty - more uncertain answers = more questions needed."""
-        }
-        
-        messages = [system_message] + conversation_history
-        
-        try:
-            response = openai.chat.completions.create(
-                model="gpt-3.5-turbo",
-                messages=messages,
-                max_tokens=150,
-                temperature=0.7,
-            )
-            
-            akinator_response = response.choices[0].message.content.strip()
-            
-            # Check if it's a successful guess by Akinator or if the user confirmed the guess
-            if user_answer == 'guess_yes' or \
-               "[GUESS_SUCCESS]" in akinator_response or \
-               "i correctly guessed your character as" in akinator_response.lower() or \
-               "your character was" in akinator_response.lower() or \
-               any(phrase in akinator_response.lower() for phrase in ["great job!", "i knew it!", "well done!", "congratulations!"]):
-                # Remove the [GUESS_SUCCESS] token from the response before sending to frontend
-                akinator_response = akinator_response.replace("[GUESS_SUCCESS]", "").strip()
-                return JsonResponse({
-                    'question': akinator_response,
-                    'success': True  # This flag indicates we should trigger the celebration
-                })
-            # Check if it's a guess
-            elif akinator_response.startswith("Is it ") and "?" in akinator_response:
-                guess = akinator_response.replace("Is it ", "").replace("?", "").strip()
-                return JsonResponse({'guess': guess})
-            else:
-                return JsonResponse({'question': akinator_response})
-                
-        except Exception as e:
-            print(f"OpenAI API error: {e}")
-            return JsonResponse({
-                'error': 'Failed to get response from Akinator. Please try again.'
-            }, status=500)
-    
-    return render(request, 'akinator.html')
 
 def save_score(request):
     if request.method == 'POST':

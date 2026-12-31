@@ -21,3 +21,7 @@ class GameScore(models.Model):
             return f'{self.guest.guest_name} - {self.game} - {self.score}'
         return f'Anonymous - {self.game} - {self.score}'
     
+
+class DailyAIUsage(models.Model):
+    day = models.DateField(primary_key=True)
+    calls = models.PositiveIntegerField(default=0)

@@ -39,8 +39,6 @@ function stopStopwatch() {
 
 let gameState = {
     lastGuess: null,
-    gameStarted: false,
-    conversationHistory: [],
     isCelebrating: false
 };
 
@@ -62,9 +60,10 @@ function celebrateVictory(characterName) {
     victoryMessage.innerHTML = `
         <h2>🎉 I Got It! 🎉</h2>
         <p>Your character was:</p>
-        <div class="victory-character">${characterName}</div>
+        <div class="victory-character"></div>
         <p style="margin-top: 30px; font-size: 1.4em;">I knew it! 😎</p>
     `;
+    victoryMessage.querySelector('.victory-character').textContent = characterName;
     document.body.appendChild(victoryMessage);
 
     createConfetti();
@@ -203,96 +202,45 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    const controls = document.querySelectorAll('.akinator-container button');
     async function sendAnswer(answer) {
-        gameState.conversationHistory.push({ role: 'user', content: answer });
+        controls.forEach(button => button.disabled = true);
         try {
             const response = await fetch('/akinator/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken
-                },
-                body: JSON.stringify({
-                    history: gameState.conversationHistory,
-                    answer: answer
-                })
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+                body: JSON.stringify({answer})
             });
             const data = await response.json();
-            if (data.guess) gameState.lastGuess = data.guess;
-            else if (data.question && data.question.includes('Is your character')) {
-                const match = data.question.match(/Is your character ([^?]+)\?/);
-                if (match) gameState.lastGuess = match[1];
+            if (!response.ok) {
+                akinatorQuestion.textContent = data.error || 'Please try again.';
+            } else if (data.success) {
+                stopStopwatch();
+                guessArea.style.display = 'none';
+                akinatorQuestion.textContent = 'Guessed correctly!';
+                celebrateVictory(gameState.lastGuess);
+            } else {
+                if (answer === 'start_game') startStopwatch();
+                updateUI(data);
             }
-            gameState.conversationHistory.push({
-                role: 'assistant',
-                content: data.question || data.guess
-            });
-            updateUI(data);
-            if (data.success) setTimeout(() => celebrateVictory(gameState.lastGuess), 100);
-        } catch (error) {
-            console.error('Error sending answer:', error);
+        } catch {
+            akinatorQuestion.textContent = 'Connection failed. Please try again.';
+        } finally {
+            controls.forEach(button => button.disabled = false);
         }
     }
 
-    startGameBtn.addEventListener('click', () => {
-        startStopwatch();
-        gameState = {
-            lastGuess: null,
-            gameStarted: true,
-            conversationHistory: [{
-                role: 'system',
-                content: 'You are Akinator. I will think of a character, and you will ask me yes/no questions to guess it.'
-            }],
-            isCelebrating: false
-        };
-        sendAnswer('start_game');
-    });
-
-    answerButtons.addEventListener('click', event => {
-        if (event.target.classList.contains('answer-btn')) {
-            sendAnswer(event.target.dataset.answer);
-        }
-    });
-
-    guessArea.addEventListener('click', async event => {
-        const targetButton = event.target.closest('button');
-        if (!targetButton) return;
-        const answer = targetButton.dataset.answer;
-        if (!answer) return;
-        document.querySelectorAll('button').forEach(btn => btn.disabled = true);
-        try {
-            if (answer === 'guess_yes') {
-                stopStopwatch();
-                targetButton.classList.add('correct-guess');
-                akinatorQuestion.textContent = `I knew it! I guessed "${gameState.lastGuess}" correctly! 🎉`;
-                guessArea.style.display = 'none';
-                resetGameBtn.style.display = 'block';
-                await sendAnswer('guess_yes');
-                
-            } else if (answer === 'guess_no') {
-                stopStopwatch();
-                akinatorQuestion.textContent = "Darn! Let me try another question.";
-                guessArea.style.display = 'none';
-                answerButtons.style.display = 'block';
-                await sendAnswer('guess_no');
-            }
-        } catch (error) {
-            console.error('Error handling guess:', error);
-        } finally {
-            document.querySelectorAll('button').forEach(btn => btn.disabled = false);
-        }
-    });
-
+    startGameBtn.addEventListener('click', () => sendAnswer('start_game'));
+    for (const area of [answerButtons, guessArea]) {
+        area.addEventListener('click', event => {
+            const button = event.target.closest('button[data-answer]');
+            if (button && !button.disabled) sendAnswer(button.dataset.answer);
+        });
+    }
     resetGameBtn.addEventListener('click', () => {
         stopStopwatch();
-        gameState = {
-            lastGuess: null,
-            gameStarted: false,
-            conversationHistory: [],
-            isCelebrating: false
-        };
+        gameState.lastGuess = null;
         updateUI({});
     });
-
     updateUI({});
 });
