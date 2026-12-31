@@ -90,37 +90,44 @@
   left: 17px;
   width: 42px;
   height: 42px;
-  background: #ffdd4e;
-  box-shadow:
-    inset 0 0 0 5px #fff49d,
-    0 0 0 3px #a16826;
   border-radius: 50%;
-  filter: drop-shadow(0 3px 4px #302b66aa);
+  background: repeating-linear-gradient(0deg, #b56409 0 2px, #ffba26 2px 4px);
+  transform-style: preserve-3d;
+  transform: perspective(260px) rotateY(-25deg);
+  box-shadow: 0 0 14px #ffec77;
 }
-.gem {
-  transform: rotate(45deg) scale(0.82);
-  background: #36e7ff;
-  border-radius: 6px;
-  box-shadow:
-    inset 0 0 0 6px #b5ffff,
-    0 0 0 3px #2979a2;
-}
-.star {
-  background: #ff6290;
-  border-radius: 0;
-  clip-path: polygon(
-    50% 0,
-    63% 34%,
-    100% 38%,
-    72% 61%,
-    81% 100%,
-    50% 80%,
-    18% 100%,
-    27% 61%,
-    0 38%,
-    37% 34%
+.bonus:before,
+.bonus:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    #fffbc4,
+    #ffd027 45%,
+    #ef8400 75%,
+    #ffe342
   );
-  box-shadow: none;
+  box-shadow:
+    inset 0 0 0 3px #ffef81,
+    inset 0 0 0 6px #ce7707,
+    inset 2px 3px 8px #fff;
+  transform: translateZ(3px);
+  backface-visibility: hidden;
+}
+.bonus:after {
+  transform: rotateY(180deg) translateZ(3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .bonus {
+    animation: coin-turn 1.8s linear infinite;
+  }
+}
+@keyframes coin-turn {
+  to {
+    transform: perspective(260px) rotateY(335deg);
+  }
 }
 #start {
   top: 72%;
@@ -139,4 +146,11 @@
     radial-gradient(ellipse at 20% 23%, #ffffff9c 0 55px, transparent 57px),
     radial-gradient(circle at 24% 21%, #ffffffad 0 31px, transparent 32px),
     linear-gradient(#268bc477, transparent 70%);
+}
+.bonus span {
+  position: absolute;
+  inset: 1px 18px;
+  transform: rotateY(90deg);
+  background: inherit;
+  border-radius: 2px;
 }

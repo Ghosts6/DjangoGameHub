@@ -297,8 +297,8 @@ def save_score(request):
     elif game == "snake":
         valid = score % 5 == 0 and score <= elapsed * 70
     elif game == "flappy_bird":
-        # Gates are 320px apart at up to 300px/s, worth at most four points.
-        valid = score <= elapsed * 4
+        # Gates are 320px apart at up to 300px/s, worth at most three points.
+        valid = score <= elapsed * 3
     else:
         valid = score <= elapsed / 2
     if not valid:

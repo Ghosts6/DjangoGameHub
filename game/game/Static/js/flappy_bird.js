@@ -5,18 +5,30 @@
   let y = 350,
     velocity = 0,
     points = 0,
-    passed = 0,
+    elapsed = 0,
     sequence = 0;
   let center = 350;
   const gates = [];
   const spacing = 320,
     width = 76;
-  const prizes = ['disc', 'gem', 'star'];
+  // Leave at least three empty gates between collectibles.
+  const coinInterval = () => 4 + Math.floor(Math.random() * 4);
+  let nextCoin = coinInterval() - 1;
   function addGate(x) {
     const n = sequence++;
-    if (n)
-      center = Math.min(485, Math.max(200, center + Math.random() * 240 - 120));
-    const gap = Math.max(204, 268 - passed * 3);
+    const difficulty = Math.min(1, points / 24);
+    if (n) {
+      const change =
+        30 + difficulty * 65 + Math.random() * (55 + difficulty * 30);
+      let direction = Math.random() < 0.5 ? -1 : 1;
+      if (
+        center + change * direction < 170 ||
+        center + change * direction > 510
+      )
+        direction *= -1;
+      center = Math.min(510, Math.max(170, center + change * direction));
+    }
+    const gap = 268 - 64 * difficulty;
     const el = document.createElement('div');
     el.className = 'gate ' + ['jade', 'iris', 'amber'][n % 3];
     const top = document.createElement('div'),
@@ -25,13 +37,19 @@
     bottom.className = 'barrier lower';
     top.style.height = center - gap / 2 + 'px';
     bottom.style.height = 700 - center - gap / 2 + 'px';
-    const bonus = document.createElement('div');
-    bonus.className = 'bonus ' + prizes[n % 3];
-    bonus.style.top = center - 21 + 'px';
-    el.append(top, bottom, bonus);
+    el.append(top, bottom);
+    let bonus = null;
+    if (n === nextCoin) {
+      nextCoin += coinInterval();
+      bonus = document.createElement('div');
+      bonus.className = 'bonus';
+      bonus.append(document.createElement('span'));
+      bonus.style.top = center - 21 + 'px';
+      el.append(bonus);
+    }
     el.style.left = x + 'px';
     field.append(el);
-    gates.push({ x, el, center, gap, bonus, value: (n % 3) + 1 });
+    gates.push({ x, el, center, gap, bonus });
   }
   function award(value) {
     points += value;
@@ -39,6 +57,8 @@
     arcadeSound('coin');
   }
   function step(dt) {
+    elapsed += dt;
+    const speed = Math.min(300, 175 + points * 3 + elapsed * 1.2);
     velocity += 1480 * dt;
     y += velocity * dt;
     if (y < 24) {
@@ -53,7 +73,7 @@
       'deg)';
     if (y > 656) return showResult('Game over', 'flappy_bird', points);
     for (const g of gates) {
-      g.x -= Math.min(300, 180 + passed * 6) * dt;
+      g.x -= speed * dt;
       g.el.style.left = g.x + 'px';
       // The bird is centered at x=140. Leave a little tolerance at the tips.
       if (
@@ -63,16 +83,16 @@
       )
         return showResult('Game over', 'flappy_bird', points);
       if (
+        g.bonus &&
         !g.bonus.hidden &&
         Math.abs(g.x + 38 - 140) < 36 &&
         Math.abs(g.center - y) < 36
       ) {
         g.bonus.hidden = true;
-        award(g.value);
+        award(2);
       }
       if (!g.passed && g.x + width < 116) {
         g.passed = true;
-        passed++;
         award(1);
       }
     }

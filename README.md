@@ -6,8 +6,8 @@ Play six browser games with keyboard, mouse or touch controls. The project uses 
 
 - **Neon Breaker** — Move the paddle with the mouse, drag or use the arrow keys. Clear six rotating formations and chain hits for up to 5× points. Catch B to break through bricks, S for a shield, M for multiball, W for a wider paddle and L for automatic lasers.
 - **Snake** — Collect fruit while avoiding the walls and your tail.
-- **Dino Run** — Jump over cacti and low birds as the desert speeds up through day and night.
-- **Flappy Bird** — Tap or press Space to fly through gates. Each gate earns one point. Coins, diamonds and stars add one, two and three points.
+- **Dino Run** — Jump over cacti and low birds as the desert speeds up through day and night. High birds and balloons are scenery.
+- **Flappy Bird** — Tap or press Space to fly through gates. Each gate earns one point. Occasional gold coins add two points. Speed rises with time and score, and the gates get steeper.
 - **Tic-Tac-Toe** — Two local players take turns on the same device.
 - **Akinator** — Sign in and answer questions about a character. Requires optional OpenAI configuration.
 
