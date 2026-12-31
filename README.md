@@ -38,7 +38,7 @@ Frontend: HTML, CSS, JavaScript, Particles.js
     ```
 3.  **Install dependencies**
 
-    The current requirements include Python LDAP bindings. On Debian or Ubuntu, install the Python development headers, a C compiler, `libldap2-dev`, `libsasl2-dev` and `libssl-dev` first.
+    Use Python 3.12. The direct dependencies are listed in `requirements.in` and their resolved versions are pinned in `requirements.txt`.
 
     ```bash
     python -m pip install -r requirements.txt
@@ -52,7 +52,7 @@ Frontend: HTML, CSS, JavaScript, Particles.js
     - Set `DEBUG=True` for local development so Django serves the game assets.
     - Leave `OPENAI_API_KEY` blank unless you want to play Akinator. API requests may incur charges.
 
-    Django creates the SQLite database during migration.
+    Django creates a local SQLite database during migration by default. For PostgreSQL, create an empty local database and set `PGDATABASE` to its name. The driver reads the standard libpq connection variables. Verify the database selection before migrating.
 
 5.  **Run database migrations:**
     ```bash

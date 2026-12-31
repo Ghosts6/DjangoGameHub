@@ -1,13 +1,22 @@
-# framework
-django
-
-# django extensions
-django-auth-ldap
-whitenoise
-gunicorn
-
-# other packages
-python-ldap
-packaging
-python-dotenv
-openai
+annotated-types==0.9.0
+anyio==4.17.0
+asgiref==3.14.0
+Django==5.2.20
+gunicorn==27.0.1
+h11==0.16.0
+httpcore2==2.18.4
+httpx2==2.18.4
+idna==3.22
+jiter==0.21.0
+openai==3.77.0
+psycopg==3.3.11
+psycopg-binary==3.3.11
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-dotenv==1.2.5
+sniffio==1.3.1
+sqlparse==0.6.1
+truststore==0.10.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+whitenoise==6.12.0
