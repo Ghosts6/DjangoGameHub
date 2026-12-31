@@ -141,8 +141,11 @@
 (() => {
   const tip = document.querySelector('#header-tip');
   if (!tip) return;
+  const hoverDelay = 3000;
   let owner;
+  let hoverTimer;
   function hide() {
+    clearTimeout(hoverTimer);
     tip.hidden = true;
     owner?.removeAttribute('aria-describedby');
     owner = null;
@@ -167,18 +170,22 @@
   }
   for (const el of document.querySelectorAll('header [data-tip]')) {
     el.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') show(el);
+      if (e.pointerType !== 'mouse' || owner === el) return;
+      hide();
+      hoverTimer = setTimeout(() => show(el), hoverDelay);
     });
     el.addEventListener('focus', () => {
       if (el.matches(':focus-visible')) show(el);
     });
     el.addEventListener('pointerleave', (e) => {
+      clearTimeout(hoverTimer);
       if (owner === el && e.relatedTarget !== tip) hide();
     });
     el.addEventListener('blur', hide);
     el.addEventListener('click', hide);
   }
   tip.addEventListener('pointerleave', hide);
+  window.addEventListener('blur', hide);
   window.addEventListener('resize', hide);
   window.addEventListener('scroll', hide);
   document.addEventListener('keydown', (e) => {
