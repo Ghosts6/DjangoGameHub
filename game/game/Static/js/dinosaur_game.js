@@ -1,174 +1,41 @@
-let timer;
-let seconds = 0;
+const dino = document.querySelector('.dino');
+const cactus = document.querySelector('.cactus');
+const scoreboard = document.querySelector('#score');
+let score = 0;
 
-function updateStopwatch() {
-    seconds++;
-    const hours = Math.floor(seconds / 3600).toString().padStart(2, '0');
-    const minutes = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
-    const secs = (seconds % 60).toString().padStart(2, '0');
-    document.getElementById('clock').innerText = `${hours}:${minutes}:${secs}`;
+function jump() {
+  if (playing) dino.classList.add('jump');
 }
-
-function startStopwatch() {
-    seconds = 0;
-    document.getElementById('clock').innerText = '00:00:00';
-    timer = setInterval(updateStopwatch, 1000);
-}
-
-function stopStopwatch() {
-    clearInterval(timer);
-}
-
-//game logic
-var isGameRunning = true;
-var isGameOver = false;
-var dino = document.querySelector(".dino");
-var cactus = document.querySelector(".cactus");
-var scoreboard = document.querySelector(".score");
-var endgame = document.querySelector(".game-over-popup");
-var score = 0;
-var jumped = false;
-
-dino.classList.remove("jump");
-
-function jump(){
-    if(jumped || !isGameRunning)return
-    dino.classList.add("jump")
-    jumped = true
-    setTimeout(function(){
-        dino.classList.remove("jump")
-        jumped = false
-    },800)
-}
-
-window.addEventListener('keydown', function (event) {
-    if (event.code === 'KeyW' || event.code === 'ArrowUp' || event.code === 'Space') {
-        event.preventDefault();
-        jump();
-    }
+dino.addEventListener('animationend', (event) => {
+  if (event.animationName === 'jump') dino.classList.remove('jump');
 });
 
-function updateScore() {
-    if (isGameRunning) {
-        score += 1;
-        scoreboard.innerHTML = 'Score: ' + score;
+let elapsed = 0;
+let lastFrame;
+function gameLoop(now) {
+  if (playing) {
+    if (lastFrame !== undefined) elapsed += now - lastFrame;
+    const points = Math.floor(elapsed / 2000);
+    if (points !== score) {
+      score = points;
+      scoreboard.textContent = score;
     }
-}
-
-let scoreTimer = setInterval(updateScore, 2000);
-
-function checkCollision() {
-    var dinoRect = dino.getBoundingClientRect();
-    var cactusElement = document.querySelector('.cactus');
-
-    if (cactusElement) {
-        var cactusRect = cactusElement.getBoundingClientRect();
-
-        if (
-            dinoRect.bottom > cactusRect.top &&
-            dinoRect.top < cactusRect.bottom &&
-            dinoRect.right > cactusRect.left &&
-            dinoRect.left < cactusRect.right
-        ) {
-            endGame();
-        }
+    const runner = dino.getBoundingClientRect();
+    const obstacle = cactus.getBoundingClientRect();
+    if (
+      runner.bottom > obstacle.top &&
+      runner.top < obstacle.bottom &&
+      runner.right > obstacle.left &&
+      runner.left < obstacle.right
+    ) {
+      showResult('Game over', 'dinosaur', score);
+      return;
     }
-
+  }
+  lastFrame = playing ? now : undefined;
+  requestAnimationFrame(gameLoop);
 }
-
-function endGame() {
-    if (!isGameRunning || isGameOver) {
-        return;
-    }
-
-    stopStopwatch();
-    clearInterval(scoreTimer);
-    isGameRunning = false;
-    isGameOver = true;
-    pauseGameAnimations();
-    displayGameOverPopup();
-}
-
-function pauseGameAnimations() {
-    document.querySelector('.game').classList.add('lost');
-    document.querySelector('.dino').classList.add('lost-animation');
-    document.querySelector('.cactus').classList.add('lost-animation');
-}
-
-
-function displayGameOverPopup() {
-    const gameOverPopup = document.createElement('div');
-    gameOverPopup.className = 'game-over-popup';
-
-    const gameOverMessage = document.createElement('p');
-    gameOverMessage.innerText = 'Game Over!';
-    gameOverPopup.appendChild(gameOverMessage);
-
-    const buttonsContainer = document.createElement('div');
-    buttonsContainer.className = 'buttons-container';
-
-    const homeButton = createButton('Home', () => {
-        window.location.href = '/';
-    });
-
-    const playAgainButton = createButton('Play Again', () => {
-        restartGame();
-    });
-
-    const topScoreButton = createButton('Top Score', () => {
-        window.location.href = '/top_scores/';
-    });
-
-    buttonsContainer.appendChild(homeButton);
-    buttonsContainer.appendChild(playAgainButton);
-    buttonsContainer.appendChild(topScoreButton);
-
-    gameOverPopup.appendChild(buttonsContainer);
-
-    document.body.appendChild(gameOverPopup);
-    saveScore('dinosaur', score, playAgainButton);
-}
-
-function createButton(text, clickHandler) {
-    const button = document.createElement('button');
-    button.innerText = text;
-    button.addEventListener('click', clickHandler);
-    return button;
-}
-
-function restartGame() {
-    isGameRunning = true;
-    isGameOver = false;
-    score = 0;
-    scoreboard.textContent = 'Score: 0';
-    scoreTimer = setInterval(updateScore, 2000);
-    removeGameOverPopup();
-    document.querySelector('.game').classList.remove('lost');
-    document.querySelector('.dino').classList.remove('lost-animation');
-    document.querySelector('.cactus').classList.remove('lost-animation');
-    const oldCactus = document.querySelector('.cactus');
-    const newCactus = oldCactus.cloneNode(true);
-    oldCactus.parentNode.replaceChild(newCactus, oldCactus);
-    newCactus.style.right = '0';
-    if (isGameRunning) {
-        gameLoop();
-    }
-    startStopwatch();
-}
-
-function gameLoop() {
-    if (isGameRunning && !isGameOver) {
-        checkCollision();
-        requestAnimationFrame(gameLoop);
-    }
-}
-
-function removeGameOverPopup() {
-    const gameOverPopup = document.querySelector('.game-over-popup');
-    if (gameOverPopup && gameOverPopup.parentNode) {
-        gameOverPopup.parentNode.removeChild(gameOverPopup);
-    }
-}
-
-gameLoop();
-startStopwatch();
+document.addEventListener('visibilitychange', () => {
+  lastFrame = undefined;
+});
+connectGame(() => requestAnimationFrame(gameLoop), jump);

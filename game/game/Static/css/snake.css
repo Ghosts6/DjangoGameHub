@@ -1,269 +1,57 @@
-body {
-    margin: 0;
-    animation: movingColor 10s infinite;
-    background: linear-gradient(45deg, #a3d7ff, #ffb6d1, #c7b3ff);
-    background-size: 100% 100%;
-    background-attachment: fixed;
-    overflow: hidden;
+.play {
+  --width: min(610px, 75svh);
 }
-
-@keyframes movingColor {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
-    }
+.viewport {
+  touch-action: none;
 }
-
 .game-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: transparent;
-    border: 10px dashed #003366; 
-    padding: 20px; 
-    box-sizing: border-box; 
-    overflow: hidden;
-    z-index: 1;
+  width: 500px;
+  height: 380px;
+  background-color: #162b2a;
+  background-image:
+    linear-gradient(#89ffaa12 1px, transparent 1px),
+    linear-gradient(90deg, #89ffaa12 1px, transparent 1px);
+  background-size: 20px 20px;
 }
-
-.score-container {
-    position: absolute;
-    top: 20px; 
-    left: 50%;
-    transform: translateX(-50%);
-    color: #000;
-    z-index: 2;
-}
-
-.player-score {
-    display: inline-block;
-    margin-right: 10px; 
-}
-
-.top-score-container {
-    position: absolute;
-    bottom: 20px; 
-    left: 50%;
-    transform: translateX(-50%);
-    color: #000;
-    z-index: 2; 
-}
-.fruit {
-    font-size: 24px;
-    position: absolute;
-    z-index: 3;
-    transition: all 0.3s ease;
-    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
-    animation: fruitPulse 1.5s infinite ease-in-out;
-}
-
-@keyframes fruitPulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-    100% { transform: scale(1); }
-}
-
-.banana {
-    color: yellow;
-}
-
-.start-message, .pause-message {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0, 0, 0, 0.8);
-    color: white;
-    padding: 20px 30px;
-    border-radius: 10px;
-    font-size: 24px;
-    text-align: center;
-    z-index: 1000;
-    animation: messageFloat 1.5s infinite ease-in-out;
-}
-
-@keyframes messageFloat {
-    0% { transform: translate(-50%, -50%); }
-    50% { transform: translate(-50%, -55%); }
-    100% { transform: translate(-50%, -50%); }
-}
-
+.fruit,
 .snake-segment {
-    transition: all 0.1s linear;
-    font-size: 20px;
-    line-height: 1;
-    z-index: 4;
+  width: 20px;
+  height: 20px;
+  font: 16px/20px sans-serif;
 }
-
+.snake-segment {
+  font-size: 0;
+  border-radius: 6px;
+  background: #9ee249;
+  border: 1px solid #172e26;
+}
 .snake-segment:first-child {
-    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
-    animation: headPulse 2s infinite ease-in-out;
+  background: #dcfe88;
+  border-radius: 8px;
+  z-index: 1;
 }
-
-@keyframes headPulse {
-    0% { filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7)); }
-    50% { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9)); }
-    100% { filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7)); }
+.snake-segment:first-child:after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 5px;
+  width: 4px;
+  height: 6px;
+  border-radius: 4px;
+  background: #182818;
+  box-shadow: 7px 0 #182818;
 }
-
-.game-over-popup {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    border: 3px double #00bfff;
-    background-color: rgba(255, 255, 255, 0.95);
-    padding: 30px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
-    animation: popupAppear 0.5s ease forwards;
-    backdrop-filter: blur(10px);
-    z-index: 1000;
+.directions {
+  justify-content: center;
+  margin-top: 20px;
+  gap: 8px;
 }
-
-@keyframes popupAppear {
-    0% {
-        transform: translate(-50%, -50%) scale(0);
-        opacity: 0;
-    }
-    70% {
-        transform: translate(-50%, -50%) scale(1.1);
-        opacity: 0.7;
-    }
-    100% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
-    }
+.directions button {
+  width: min(20%, 64px);
+  font-size: 26px;
+  min-height: 52px;
+  touch-action: manipulation;
 }
-
-.game-over-popup h2 {
-    color: #2c3e50;
-    font-size: 28px;
-    margin-bottom: 15px;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.game-over-popup p {
-    color: #34495e;
-    font-size: 20px;
-    margin: 15px 0;
-}
-
-.buttons-container {
-    margin-top: 25px;
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-}
-
-.buttons-container button {
-    background-color: #00bfff;
-    color: #000;
-    border: none;
-    border-radius: 25px;
-    padding: 12px 25px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    transform: scale(1);
-    box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
-}
-
-.buttons-container button:hover {
-    background-color: #007acc;
-    color: #fff;
-    transform: scale(1.05);
-    box-shadow: 0 6px 20px rgba(0, 122, 204, 0.4);
-}
-
-.buttons-container button:active {
-    transform: scale(0.95);
-}
-
-/* Add a game over effect */
-.game-container.game-over {
-    filter: brightness(0.8);
-    transition: filter 0.3s ease;
-}
-
-/* Add score display enhancement in popup */
-.final-score {
-    font-size: 24px;
-    font-weight: bold;
-    color: #2c3e50;
-    margin: 20px 0;
-    padding: 10px;
-    background: rgba(0, 191, 255, 0.1);
-    border-radius: 10px;
-    display: inline-block;
-}
-
-@media (max-width: 768px) {
-    .score-container, .top-score-container {
-        font-size: 18px;
-    }
-
-    .fruit {
-        font-size: 20px;
-    }
-
-    .start-message, .pause-message {
-        font-size: 20px;
-    }
-}
-
-@media (max-width: 480px) {
-    .game-container {
-        border-width: 5px;
-        padding: 10px;
-    }
-
-    .score-container {
-        top: 10px;
-    }
-
-    .top-score-container {
-        bottom: 10px;
-    }
-
-    .player-score, .top-score-container ul {
-        font-size: 14px;
-    }
-
-    .fruit {
-        font-size: 18px;
-    }
-
-    .start-message, .pause-message {
-        font-size: 18px;
-        padding: 15px 20px;
-    }
-
-    .game-over-popup {
-        width: 80%;
-    }
-
-    .game-over-popup h2 {
-        font-size: 22px;
-    }
-
-    .game-over-popup p {
-        font-size: 16px;
-    }
-
-    .buttons-container button {
-        padding: 10px 20px;
-        font-size: 14px;
-    }
+.directions button:active {
+  color: var(--accent);
 }

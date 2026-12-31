@@ -1,299 +1,74 @@
-body {
-    margin: 0;
-    animation: movingColor 10s infinite;
-    background: linear-gradient(45deg, #a3d7ff, #ffb6d1, #c7b3ff);
-    background-size: 100% 100%;
-    background-attachment: fixed;
-    overflow: hidden;
+.play {
+  --width: min(680px, 72svh);
 }
-
-@keyframes movingColor {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
-    }
-}
-
-.container {
-    margin-top: 50px;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    padding: 50px;
-    background-color: rgba(163, 215, 255, 0.5);
-    border-radius: 20px;
-    border: 4px double #c7b3ff;
-    width: 500px;
-    height: 500px;
-}
-
-#particles-js {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
-    z-index: -1;
-}
-
-.clock,
-.logo {
-    position: absolute;
-    top: 20px;
-}
-
-.clock {
-    margin-top: 20px;
-    right: 20px;
-    font-size: 32px;
-    color: black;
-}
-
-.logo {
-    left: 20px;
-    width: 60px;
-    height: auto;
-}
-
-h1 {
-    color: black;
-    font-size: 3em; 
-    position: absolute;
-    top: 0; 
-    left: 50%;
-    transform: translateX(-50%); 
-    z-index: 2;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-}
-
-#score {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: white;
-    font-size: 24px;
-    font-weight: bold;
-}
-
 .game {
-    position: relative; 
-    overflow: hidden;
-    height: 700px;
-    width: 800px;
-    border: 4px dotted #36e6ec;
-    margin: 0 auto;
-    margin-top: 100px; 
-    background: rgba(255, 255, 255, 0.5);
-    background-image: url("/static/img/flappy_bird/background.png"),url("/static/img/flappy_bird/cloud.png");
-    background-size: 200% 100%,auto;
-    background-repeat: no-repeat;
-    animation: map 12s linear infinite;
+  width: 800px;
+  height: 700px;
+  background-color: #ecf5ff;
+  background-image:
+    url('/static/img/flappy_bird/background.png'), url('/static/img/flappy_bird/cloud.png');
+  background-size:
+    200% 100%,
+    auto;
+  background-repeat: no-repeat;
+  animation: map 12s linear infinite;
 }
 
 @keyframes map {
-    0%{
-        background-position: 0 0,0% 0;
-    }
-    100%{
-        background-position: 100% 0,100% 0;
-    }
+  0% {
+    background-position:
+      0 0,
+      0% 0;
+  }
+  100% {
+    background-position:
+      100% 0,
+      100% 0;
+  }
 }
 
-#character{
-    height: 100px;
-    width: 75px;
-    background-image: url("/static/img/flappy_bird/flappy.png");
-    background-size: 100% 100%;
-    left: 10px;
-    position: absolute;
-    top: 200px;
-    border-radius: 50%;
-    transform-origin: center bottom
+#character {
+  height: 100px;
+  width: 75px;
+  background-image: url('/static/img/flappy_bird/flappy.png');
+  background-size: 100% 100%;
+  left: 10px;
+  position: absolute;
+  top: 200px;
+  border-radius: 50%;
+  transform-origin: center bottom;
 }
 
-#block{
-    width: 50px;
-    height: 700px;
-    background-image: url("/static/img/flappy_bird/pipe.png");
-    background-size: 100% 100%;
-    position: relative;
+#block {
+  width: 50px;
+  height: 700px;
+  background-image: url('/static/img/flappy_bird/pipe.png');
+  background-size: 100% 100%;
+  position: relative;
+  left: 800px;
+  animation: block 2s infinite linear;
+}
+
+@keyframes block {
+  0% {
     left: 800px;
-    animation: block 2s infinite linear;   
-}
-
-@keyframes block{
-    0%{
-        left:800px;
-    }
-    100%{
-        left: -50px;
-    }
+  }
+  100% {
+    left: -50px;
+  }
 }
 
 #hole {
-    width: 50px;
-    height: 250px;
-    background-image: url("/static/img/flappy_bird/background.png");
-    position: relative;
-    left: 800px;
-    top: -700px;
-    animation: block 2s infinite linear;
+  width: 50px;
+  height: 250px;
+  background-image: url('/static/img/flappy_bird/background.png');
+  position: relative;
+  left: 800px;
+  top: -700px;
+  animation: block 2s infinite linear;
 }
-
-.game-over-popup {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    border: 3px double #00bfff;
-    background-color: rgba(255, 255, 255, 0.95);
-    padding: 30px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
-    animation: popupAppear 0.5s ease forwards;
-    backdrop-filter: blur(10px);
-    z-index: 10;
-}
-
-@keyframes popupAppear {
-    0% {
-        transform: translate(-50%, -50%) scale(0);
-        opacity: 0;
-    }
-    70% {
-        transform: translate(-50%, -50%) scale(1.1);
-        opacity: 0.7;
-    }
-    100% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
-    }
-}
-
-.game-over-popup h2 {
-    color: #2c3e50;
-    font-size: 28px;
-    margin-bottom: 15px;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.game-over-popup p {
-    color: #34495e;
-    font-size: 20px;
-    margin: 15px 0;
-}
-
-.buttons-container {
-    margin-top: 25px;
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-}
-
-.buttons-container button {
-    background-color: #00bfff;
-    color: #000;
-    border: none;
-    border-radius: 25px;
-    padding: 12px 25px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    transform: scale(1);
-    box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
-}
-
-.buttons-container button:hover {
-    background-color: #007acc;
-    color: #fff;
-    transform: scale(1.05);
-    box-shadow: 0 6px 20px rgba(0, 122, 204, 0.4);
-}
-
-.buttons-container button:active {
-    transform: scale(0.95);
-}
-
-@media (max-width: 768px) {
-    .game {
-        width: 95%;
-        height: 600px;
-        margin-top: 80px;
-    }
-
-    h1 {
-        font-size: 2.5em;
-    }
-
-    #character {
-        height: 80px;
-        width: 60px;
-    }
-}
-
-@media (max-width: 480px) {
-    body {
-        overflow: auto;
-    }
-
-    .game {
-        height: 500px;
-        margin-top: 60px;
-    }
-
-    h1 {
-        font-size: 2em;
-    }
-
-    #character {
-        height: 60px;
-        width: 45px;
-    }
-
-    .clock, .logo {
-        top: 10px;
-    }
-
-    .clock {
-        font-size: 24px;
-        right: 10px;
-    }
-
-    .logo {
-        width: 40px;
-        left: 10px;
-    }
-
-    #score {
-        font-size: 20px;
-    }
-
-    .game-over-popup {
-        width: 80%;
-    }
-
-    .game-over-popup h2 {
-        font-size: 22px;
-    }
-
-    .game-over-popup p {
-        font-size: 16px;
-    }
-
-    .buttons-container button {
-        padding: 10px 20px;
-        font-size: 14px;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .game {
+    animation: none;
+  }
 }

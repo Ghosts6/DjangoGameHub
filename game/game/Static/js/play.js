@@ -1,0 +1,83 @@
+const resultDialog = document.querySelector('.game-over-popup');
+const replay = document.querySelector('#replay');
+const viewport = document.querySelector('.viewport');
+const startButton = document.querySelector('#start');
+const pauseButton = document.querySelector('#pause');
+let playing = false;
+let started = false;
+let finished = false;
+
+function showResult(title, game, score) {
+  finished = true;
+  playing = false;
+  document.querySelector('#result').textContent = title;
+  if (game) {
+    viewport.classList.remove('running');
+    document.querySelector('#final-score').textContent = score;
+    pauseButton.disabled = true;
+    saveScore(game, score, replay);
+  }
+  resultDialog.showModal();
+}
+replay.addEventListener('click', () => location.reload());
+resultDialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  if (!replay.disabled) replay.focus();
+});
+
+function setPlaying(value) {
+  if (finished || value === playing) return;
+  playing = value;
+  viewport.classList.toggle('running', playing);
+  startButton.hidden = playing;
+  pauseButton.disabled = !playing;
+  if (!started) {
+    started = true;
+    viewport.dispatchEvent(new Event('begin'));
+  }
+  if (!playing) {
+    startButton.textContent = 'Resume';
+    startButton.focus({ preventScroll: true });
+  }
+}
+
+function connectGame(start, action) {
+  viewport.addEventListener('begin', start, { once: true });
+
+  const field = viewport.querySelector('.field');
+  function scaleField() {
+    const scale = viewport.clientWidth / field.offsetWidth;
+    field.style.transform = 'scale(' + scale + ')';
+    viewport.style.height = field.offsetHeight * scale + 'px';
+  }
+  new ResizeObserver(scaleField).observe(viewport);
+  scaleField();
+  startButton.onclick = () => setPlaying(true);
+  pauseButton.onclick = () => setPlaying(false);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) setPlaying(false);
+  });
+  if (action) {
+    viewport.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('button') || finished) return;
+      if (!playing) setPlaying(true);
+      else action();
+    });
+  }
+  document.addEventListener('keydown', (event) => {
+    if (
+      finished ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      (event.code !== 'KeyP' && event.target.closest('a,summary,button:not([data-key])'))
+    )
+      return;
+    const jump = action && ['KeyW', 'ArrowUp', 'Space'].includes(event.code);
+    if (!jump && event.code !== 'KeyP' && event.code !== 'Space') return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (jump && playing) action();
+    else setPlaying(!playing);
+  });
+}

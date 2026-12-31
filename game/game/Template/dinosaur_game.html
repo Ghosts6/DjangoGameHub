@@ -1,33 +1,12 @@
+{% extends 'play.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon/favicon-16x16.png'%}">
-    <link rel="manifest" href="{% static 'favicon/site.webmanifest' %}">
-    <link rel="mask-icon" href="{% static 'favicon/safari-pinned-tab.svg' %}" color="#5bbad5">
-    <link rel="stylesheet" href="{% static 'css/dinosaur_game.css'%}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="msapplication-TileColor" content="#603cba">
-    <meta name="theme-color" content="#ffffff">   
-    <title>Dinosaur-Game</title>
-</head>
-<body data-round="{{ round_token }}">
-    <script src="{% static 'js/scores.js' %}"></script>
-    {% csrf_token %}
-    <div id="clock" class="clock">00:00:00</div>
-    <a href="/">
-        <img src="{% static 'img/logo.png'%}" alt="Your Logo" class="logo">
-    </a>
-    <div id="particles-js"></div>
-    <h1>T-Rex Chrome Dino Game</h1>
-    <div class="game"> 
-        <div id="score" class="score">Score: 0</div>
-        <div class="character dino jump"></div>
-        <div class="character cactus"></div>    
-    </div>
-    {% include "background.html" %}
-    <script src="{% static 'js/dinosaur_game.js'%}"></script>
-</body>
-</html>
+{% block title %}Dino Run{% endblock %}
+{% block heading %}Dino Run{% endblock %}
+{% block game_style %}<link rel="stylesheet" href="{% static 'css/dinosaur_game.css' %}">{% endblock %}
+{% block board %}
+<div class="game field" role="img" aria-label="Dino Run playfield" aria-describedby="instructions">
+  <div class="character dino"></div><div class="character cactus"></div>
+</div>
+{% endblock %}
+{% block hint %}Tap the board or press Space, ↑ or W to jump. Press P to pause.{% endblock %}
+{% block game_script %}<script src="{% static 'js/dinosaur_game.js' %}"></script>{% endblock %}

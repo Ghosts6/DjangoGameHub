@@ -1,34 +1,12 @@
+{% extends 'play.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon/favicon-16x16.png'%}">
-    <link rel="manifest" href="{% static 'favicon/site.webmanifest' %}">
-    <link rel="mask-icon" href="{% static 'favicon/safari-pinned-tab.svg' %}" color="#5bbad5">
-    <link rel="stylesheet" href="{% static 'css/flappy_bird.css'%}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="msapplication-TileColor" content="#603cba">
-    <meta name="theme-color" content="#ffffff">   
-    <title>Flappy Bird</title>
-</head>
-<body data-round="{{ round_token }}">
-    <script src="{% static 'js/scores.js' %}"></script>
-    {% csrf_token %}
-    <div id="clock" class="clock">00:00:00</div>
-    <a href="/">
-        <img src="{% static 'img/logo.png'%}" alt="Your Logo" class="logo">
-    </a>
-    <h1>Flappy Bird </h1>
-    <div id="particles-js"></div>
-    <div class="game">
-        <div id="block"></div>
-        <div id="hole"></div>
-        <div id="character"></div>  
-        <div id="score">0</div>
-    </div>
-    {% include "background.html" %}
-    <script src="{% static 'js/flappy_bird.js'%}"></script>
-</body>
-</html>
+{% block title %}Flappy Bird{% endblock %}
+{% block heading %}Flappy Bird{% endblock %}
+{% block game_style %}<link rel="stylesheet" href="{% static 'css/flappy_bird.css' %}">{% endblock %}
+{% block board %}
+<div class="game field" role="img" aria-label="Flappy Bird playfield" aria-describedby="instructions">
+  <div id="block"></div><div id="hole"></div><div id="character"></div>
+</div>
+{% endblock %}
+{% block hint %}Tap the board or press Space, ↑ or W to flap. Press P to pause.{% endblock %}
+{% block game_script %}<script src="{% static 'js/flappy_bird.js' %}"></script>{% endblock %}

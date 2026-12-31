@@ -1,58 +1,22 @@
+{% extends 'play.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon/favicon-16x16.png'%}">
-    <link rel="manifest" href="{% static 'favicon/site.webmanifest' %}">
-    <link rel="mask-icon" href="{% static 'favicon/safari-pinned-tab.svg' %}" color="#5bbad5">
-    <meta name="msapplication-TileColor" content="#603cba">
-    <meta name="theme-color" content="#ffffff">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snake Game</title>
-    <link rel="stylesheet" href="{% static 'css/snake.css' %}">
-</head>
-<body data-round="{{ round_token }}">
-    <script src="{% static 'js/scores.js' %}"></script>
-    {% csrf_token %}
-    <div id="particles-js"></div>
-    <div class="game-container">
-        <div class="score-container">
-            <p class="player-score">
-                <span id="playerName">{{ user.username|default:"Guest" }}</span>
-                <span id="score">0</span>
-            </p>
-        </div>
-        <div class="snake-container"></div>
-        <div class="fruit apple" data-points="5">🍎</div>
-        <div class="fruit apple" data-points="5">🍎</div>
-        <div class="fruit apple" data-points="5">🍎</div>
-        <div class="fruit apple" data-points="5">🍎</div>
-        <div class="fruit banana" data-points="10">🍌</div>
-        <div class="fruit banana" data-points="10">🍌</div>
-    </div>
-    <div class="top-score-container">
-        <p>Top Score:</p>
-        <ul>
-            {% if top_score %}
-                <li data-best="{{ top_score.score }}">
-                    {% if top_score.user %}
-                        {{ top_score.user.username }}
-                    {% elif top_score.guest %}
-                        {{ top_score.guest.guest_name }}
-                    {% else %}
-                        Anonymous
-                    {% endif %}
-                    - {{ top_score.score }}
-                </li>
-            {% else %}
-                <li data-best="-1">No top score yet.</li>
-            {% endif %}
-        </ul>
-    </div>
-    {% include "background.html" %}
-    <script src="{%static 'js/snake.js' %}"></script>
-</body>
-</html>
-
+{% block title %}Snake{% endblock %}
+{% block heading %}Snake{% endblock %}
+{% block game_style %}<link rel="stylesheet" href="{% static 'css/snake.css' %}">{% endblock %}
+{% block board %}
+<div class="game-container field" role="img" aria-label="Snake board" aria-describedby="instructions">
+  <div class="snake-container"></div>
+  {% for i in '1234' %}<div class="fruit apple" data-points="5">🍎</div>{% endfor %}
+  {% for i in '12' %}<div class="fruit banana" data-points="10">🍌</div>{% endfor %}
+</div>
+{% endblock %}
+{% block controls %}
+<div class="directions" role="group" aria-label="Snake direction">
+  <button data-key="arrowleft" aria-label="Move left">←</button>
+  <button data-key="arrowup" aria-label="Move up">↑</button>
+  <button data-key="arrowdown" aria-label="Move down">↓</button>
+  <button data-key="arrowright" aria-label="Move right">→</button>
+</div>
+{% endblock %}
+{% block hint %}Swipe, tap an arrow or use WASD to steer. Space pauses the game.{% endblock %}
+{% block game_script %}<script src="{% static 'js/snake.js' %}"></script>{% endblock %}
