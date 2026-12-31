@@ -1,26 +1,51 @@
-# Django stuff:
-*.log
-*.pot
-*.pyc
+# Python
 __pycache__/
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-staticfiles/
-migrations/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
 
-# Environments
+# Environments and local secrets
 .env
-venv
+.env.*
+!.env.example
+.envrc
+.venv/
+venv/
 env/
 ENV/
 env.bak/
 venv.bak/
+*.key
+*.pem
 
-# Sass
-.sass-cache/
-.DS_Store
-
-# db
+# Django runtime files (keep application migrations in Git)
+local_settings.py
 *.sqlite3
+*.sqlite3-*
 db.*
+media/
+staticfiles/
+*.pot
+*.log
+*.log.*
+logs/
+
+# Frontend
+node_modules/
+.npm/
+.parcel-cache/
+.vite/
+.sass-cache/
+coverage/
+
+# Private operations notes and OS metadata
+/Doc/Dev/
+.DS_Store
