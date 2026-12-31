@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600">
  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#df726e"/><stop offset=".75" stop-color="#ffc67a"/><stop offset="1" stop-color="#ffe3a5"/></linearGradient></defs>
  <path fill="url(#sky)" d="M0 0h1000v600H0z"/>
- <path fill="#ffedac" d="M715 78h72v8h20v10h15v16h12v17h8v74h-8v17h-12v16h-15v10h-20v8h-72v-8h-20v-10h-15v-16h-12v-17h-8v-74h8v-17h12V96h15V86h20z"/>
  <path fill="#ffdfac" opacity=".7" d="M0 115h87v-18h60V80h98v21h31v14h94v9H0zM510 188h90v-8h59v-12h81v9h59v11h100v7H510z"/>
  <path fill="#e58668" d="M0 320h48v-20h22v-74h12v-17h108v19h16v96h20v10h22v15h150v-20h25v-18h30v-60h16v-10h40v12h7v73h24v16h72v14h209v-23h60v-11h15V208h15v-16h89v408H0Z"/>
  <path fill="#c26959" d="M0 373h168v12h104v-26h19v-60h11v-15h63v15h12v62h19v17h36v13h167v-14h87v-23h23v-64h20v-12h52v14h12v63h29v14h48v13h130v38H0Z"/>

@@ -5,7 +5,12 @@
 {% block game_style %}<link rel="stylesheet" href="{% static 'css/flappy_bird.css' %}">{% endblock %}
 {% block board %}
 <div class="game field" role="img" aria-label="Flappy Bird playfield" aria-describedby="instructions">
-  <div class="sky"></div><div id="character"></div>
+  <div class="sky"></div>
+  <div class="orbit" aria-hidden="true">
+    <span class="sun"></span>
+    <span class="moon"></span>
+  </div>
+  <div id="character"></div>
 </div>
 {% endblock %}
 {% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to flap. Pass a gate for 1 point. Catch a gold coin for 2 extra points. The course gets faster and steeper. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}

@@ -137,12 +137,6 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(
-      circle at 80% 15%,
-      #fffac4 0 33px,
-      #fffc 34px,
-      transparent 88px
-    ),
     radial-gradient(ellipse at 20% 23%, #ffffff9c 0 55px, transparent 57px),
     radial-gradient(circle at 24% 21%, #ffffffad 0 31px, transparent 32px),
     linear-gradient(#268bc477, transparent 70%);

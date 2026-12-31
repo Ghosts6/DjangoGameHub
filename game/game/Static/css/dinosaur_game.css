@@ -98,10 +98,6 @@
 }
 .game .sky:before {
   bottom: 64%;
-  background-position:
-    0 34px,
-    0 0,
-    0 0;
 }
 .raptor.overhead {
   opacity: 0.68;
@@ -164,7 +160,7 @@
     transform: translate(-80px, 18px);
   }
 }
-/* Cover the daytime sun completely, leaving the mesas visible below it. */
+/* Keep the mesas visible through the night tint. */
 .game .sky {
   background: linear-gradient(#0e183e, #353565 45%, #32356dbb 64%, #21193a88);
 }
