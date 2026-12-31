@@ -250,3 +250,32 @@
     font-size: 15px;
   }
 }
+.game .sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 81% 16%,
+      #fffcec 0 28px,
+      #dcd3ff55 29px,
+      transparent 80px
+    ),
+    radial-gradient(circle at 12px 16px, #fff 1px, transparent 2px) 0 0/117px
+      89px,
+    radial-gradient(circle at 45px 40px, #c4dbff 1px, transparent 2px) 0 0/163px
+      111px,
+    linear-gradient(#141b48, #443787ca 54%, #33155c55);
+  opacity: 0;
+  transition: opacity 3s;
+}
+.game.night .sky {
+  opacity: 1;
+}
+.reduce .sky {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game .sky {
+    transition: none;
+  }
+}

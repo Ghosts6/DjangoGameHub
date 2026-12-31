@@ -4,71 +4,139 @@
 .game {
   width: 800px;
   height: 700px;
-  background-color: #ecf5ff;
-  background-image:
-    url('/static/img/flappy_bird/background.png'), url('/static/img/flappy_bird/cloud.png');
-  background-size:
-    200% 100%,
-    auto;
-  background-repeat: no-repeat;
-  animation: map 12s linear infinite;
+  background: #8dd9f7 url('../img/flappy_bird/background.png') center/cover;
 }
-
-@keyframes map {
-  0% {
-    background-position:
-      0 0,
-      0% 0;
-  }
-  100% {
-    background-position:
-      100% 0,
-      100% 0;
-  }
-}
-
-#character {
-  height: 100px;
-  width: 75px;
-  background-image: url('/static/img/flappy_bird/flappy.png');
-  background-size: 100% 100%;
-  left: 10px;
+.game:after {
+  content: '';
   position: absolute;
-  top: 200px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: repeating-linear-gradient(
+    120deg,
+    #397e65 0 14px,
+    #72b963 14px 27px
+  );
+  border-top: 5px solid #adf265;
+}
+#character {
+  height: 56px;
+  width: 66px;
+  left: 107px;
+  position: absolute;
+  top: 0;
+  transform: translateY(322px);
+  background: url('../img/flappy_bird/flappy.png') center/135% 150%;
+  filter: drop-shadow(1px 4px 1px #11223855);
+  z-index: 1;
+}
+.gate {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 76px;
+  --base: #24be91;
+  --edge: #164453;
+  --shine: #baff93;
+}
+.iris {
+  --base: #905fe3;
+  --edge: #342858;
+  --shine: #eacaff;
+}
+.amber {
+  --base: #ed8d31;
+  --edge: #622e44;
+  --shine: #fff689;
+}
+.barrier,
+.barrier:after {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  border: 4px solid var(--edge);
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--base),
+    var(--shine) 18%,
+    var(--base) 38% 70%,
+    var(--edge)
+  );
+}
+.barrier:after {
+  content: '';
+  left: -11px;
+  right: -11px;
+  height: 34px;
+  bottom: -4px;
+}
+.upper {
+  top: 0;
+}
+.lower {
+  bottom: 0;
+  transform: rotateX(180deg);
+}
+.iris .barrier:after {
+  border-radius: 18px;
+}
+.amber .barrier:after {
+  box-shadow: 0 -10px var(--edge);
+}
+.bonus {
+  position: absolute;
+  left: 17px;
+  width: 42px;
+  height: 42px;
+  background: #ffdd4e;
+  box-shadow:
+    inset 0 0 0 5px #fff49d,
+    0 0 0 3px #a16826;
   border-radius: 50%;
-  transform-origin: center bottom;
+  filter: drop-shadow(0 3px 4px #302b66aa);
 }
-
-#block {
-  width: 50px;
-  height: 700px;
-  background-image: url('/static/img/flappy_bird/pipe.png');
-  background-size: 100% 100%;
-  position: relative;
-  left: 800px;
-  animation: block 2s infinite linear;
+.gem {
+  transform: rotate(45deg) scale(0.82);
+  background: #36e7ff;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 6px #b5ffff,
+    0 0 0 3px #2979a2;
 }
-
-@keyframes block {
-  0% {
-    left: 800px;
-  }
-  100% {
-    left: -50px;
-  }
+.star {
+  background: #ff6290;
+  border-radius: 0;
+  clip-path: polygon(
+    50% 0,
+    63% 34%,
+    100% 38%,
+    72% 61%,
+    81% 100%,
+    50% 80%,
+    18% 100%,
+    27% 61%,
+    0 38%,
+    37% 34%
+  );
+  box-shadow: none;
 }
-
-#hole {
-  width: 50px;
-  height: 250px;
-  background-image: url('/static/img/flappy_bird/background.png');
-  position: relative;
-  left: 800px;
-  top: -700px;
-  animation: block 2s infinite linear;
+#start {
+  top: 72%;
 }
-@media (prefers-reduced-motion: reduce) {
-  .game {
-    animation: none;
-  }
+.game:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 80% 15%,
+      #fffac4 0 33px,
+      #fffc 34px,
+      transparent 88px
+    ),
+    radial-gradient(ellipse at 20% 23%, #ffffff9c 0 55px, transparent 57px),
+    radial-gradient(circle at 24% 21%, #ffffffad 0 31px, transparent 32px),
+    linear-gradient(#268bc477, transparent 70%);
 }

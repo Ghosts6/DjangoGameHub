@@ -6,89 +6,93 @@
   height: 600px;
   background-color: #f6d599;
   background-image: url('../img/dino/land.png'), url('../img/desert.svg');
-  background-repeat: no-repeat;
+  background-repeat: repeat-x, no-repeat;
+  background-size:
+    1000px 20px,
+    cover;
   background-position:
     0 580px,
     0 0;
-  animation: land 5s linear infinite;
 }
-
-@keyframes land {
-  0% {
-    background-position:
-      0 580px,
-      0 0;
-  }
-  100% {
-    background-position:
-      100% 580px,
-      0 0;
-  }
-}
-
-.character {
+.dino,
+.cactus,
+.raptor {
   position: absolute;
-  bottom: 0;
+  bottom: 20px;
+  filter: drop-shadow(0 2px 1px #ffefbb99);
 }
-
 .dino {
-  height: 100px;
   width: 75px;
-  background-image: url('/static/img/dino/dino1.png');
-  background-size: 100% 100%;
-  animation: dino 0.2s linear infinite;
-
-  left: 10px;
+  height: 100px;
+  left: 90px;
+  background: url('../img/dino/dino1.png') center/100% 100%;
+  animation: stride 0.25s infinite steps(1);
 }
-
-.dino.jump {
-  animation:
-    dino 0.2s linear infinite,
-    jump 0.8s linear;
-}
-
-@keyframes dino {
-  0% {
-    background-image: url('/static/img/dino/dino1.png');
+@keyframes stride {
+  33% {
+    background-image: url('../img/dino/dino2.png');
   }
-  50% {
-    background-image: url('/static/img/dino/dino2.png');
-  }
-  100% {
-    background-image: url('/static/img/dino/dino3.png');
+  66% {
+    background-image: url('../img/dino/dino3.png');
   }
 }
-
-@keyframes jump {
-  0%,
-  100% {
-    bottom: 0px;
-  }
-  30%,
-  60% {
-    bottom: 100px;
-  }
-}
-
 .cactus {
-  right: 0;
-  height: 80px;
-  width: 37px;
-  background-image: url('/static/img/dino/cactus.png');
-  background-size: 100% 100%;
-  animation: cactus 1.5s linear infinite;
+  background: url('../img/dino/cactus.png') left bottom/50% 100% repeat-x;
 }
-
-@keyframes cactus {
-  0% {
-    right: 0;
-  }
-  100% {
-    right: 100%;
+.cactus.single {
+  background-size: 100% 100%;
+}
+.raptor {
+  background: #422642;
+  clip-path: polygon(
+    0 38%,
+    18% 22%,
+    35% 37%,
+    80% 0,
+    64% 44%,
+    100% 51%,
+    56% 70%,
+    41% 100%,
+    44% 66%,
+    23% 58%,
+    19% 39%
+  );
+  animation: soar 0.48s alternate infinite;
+}
+.raptor:after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 5px;
+  height: 5px;
+  background: #ffde6a;
+  border-radius: 50%;
+}
+@keyframes soar {
+  to {
+    clip-path: polygon(
+      0 38%,
+      18% 22%,
+      35% 37%,
+      66% 50%,
+      100% 46%,
+      77% 62%,
+      57% 100%,
+      41% 72%,
+      39% 66%,
+      23% 58%,
+      19% 39%
+    );
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .game {
+  .raptor,
+  .dino {
     animation: none;
   }
+}
+.reduce .raptor,
+.reduce .dino {
+  animation: none;
 }

@@ -1,44 +1,66 @@
-const dino = document.querySelector('.dino');
-const cactus = document.querySelector('.cactus');
-const scoreboard = document.querySelector('#score');
-let score = 0;
-
-function jump() {
-  if (playing && !dino.classList.contains('jump')) {
-    arcadeSound('bounce');
-    dino.classList.add('jump');
+(() => {
+  const field = document.querySelector('.field');
+  const dino = document.querySelector('.dino');
+  const scoreboard = document.querySelector('#score');
+  let time = 0,
+    score = 0,
+    jumpTime = 0,
+    sequence = 0,
+    distance = 0;
+  const hazards = [];
+  function spawn(x) {
+    const n = sequence++;
+    const bird = n % 5 === 2;
+    const width = bird ? 86 : n % 4 === 3 ? 76 : 42;
+    const height = bird ? 46 : n % 3 === 1 ? 88 : 68;
+    const base = bird ? 54 : 0;
+    const el = document.createElement('div');
+    el.className = bird ? 'raptor' : width === 42 ? 'cactus single' : 'cactus';
+    Object.assign(el.style, {
+      width: width + 'px',
+      height: height + 'px',
+      bottom: base + 20 + 'px',
+      left: x + 'px',
+    });
+    field.append(el);
+    hazards.push({ el, x, width, height, base });
   }
-}
-dino.addEventListener('animationend', (event) => {
-  if (event.animationName === 'jump') dino.classList.remove('jump');
-});
-
-let elapsed = 0;
-let lastFrame;
-function gameLoop(now) {
-  if (playing) {
-    if (lastFrame !== undefined) elapsed += now - lastFrame;
-    const points = Math.floor(elapsed / 2000);
-    if (points !== score) {
-      score = points;
+  function jump() {
+    if (jumpTime > 0) return;
+    jumpTime = 0.84;
+    arcadeSound('bounce');
+  }
+  function step(dt) {
+    time += dt;
+    const next = Math.floor(time / 2);
+    if (next !== score) {
+      score = next;
       scoreboard.textContent = score;
     }
-    const runner = dino.getBoundingClientRect();
-    const obstacle = cactus.getBoundingClientRect();
-    if (
-      runner.bottom > obstacle.top &&
-      runner.top < obstacle.bottom &&
-      runner.right > obstacle.left &&
-      runner.left < obstacle.right
-    ) {
-      showResult('Game over', 'dinosaur', score);
-      return;
+    const speed = Math.min(710, 325 + score * 14);
+    distance += speed * dt;
+    jumpTime = Math.max(0, jumpTime - dt);
+    const height = 900 * jumpTime * (0.84 - jumpTime);
+    dino.style.transform = 'translateY(' + -height + 'px)';
+    field.style.backgroundPosition = (-distance % 1000) + 'px 580px,0 0';
+    for (const h of hazards) {
+      h.x -= speed * dt;
+      h.el.style.left = h.x + 'px';
+      if (
+        h.x + 6 < 156 &&
+        h.x + h.width - 6 > 101 &&
+        height + 6 < h.base + h.height &&
+        height + 90 > h.base
+      )
+        return showResult('Game over', 'dinosaur', score);
     }
+    if (hazards[0].x + hazards[0].width < 0) hazards.shift().el.remove();
+    if (
+      !hazards.length ||
+      hazards.at(-1).x < 1000 - Math.max(570, speed * 1.22)
+    )
+      spawn(1000 + Math.random() * 110);
   }
-  lastFrame = playing ? now : undefined;
-  requestAnimationFrame(gameLoop);
-}
-document.addEventListener('visibilitychange', () => {
-  lastFrame = undefined;
-});
-connectGame(() => requestAnimationFrame(gameLoop), jump);
+  spawn(850);
+  connectRunner(step, jump);
+})();

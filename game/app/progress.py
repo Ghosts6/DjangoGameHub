@@ -15,7 +15,7 @@ CASUAL = {"tic_tac", "akinator"}
 BADGES = {
     "first": ("First Steps", "Complete a round · unlock Star", 1, 25),
     "snake": ("Fruit Collector", "Score 100 in Snake", 100, 100),
-    "flappy_bird": ("Airborne", "Pass 20 pipes", 20, 150),
+    "flappy_bird": ("Airborne", "Earn 20 points", 20, 150),
     "dinosaur": ("Survivor", "Earn 30 points in Dino Run", 30, 150),
     "explore": ("Arcade Explorer", "Finish every game", len(TITLES), 200),
     "champion": (

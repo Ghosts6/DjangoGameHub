@@ -98,3 +98,36 @@ function connectGame(start, action) {
     else setPlaying(!playing);
   });
 }
+
+// Keep obstacle movement and collision checks on the same simulation clock.
+function connectRunner(step, action, start = () => {}) {
+  let last;
+  let elapsed = 0;
+  let night = false;
+  const field = viewport.querySelector('.field');
+  function frame(now) {
+    if (playing && last !== undefined) {
+      let dt = Math.min(0.075, (now - last) / 1000);
+      while (dt > 0 && playing) {
+        const tick = Math.min(1 / 90, dt);
+        step(tick);
+        elapsed += tick;
+        dt -= tick;
+      }
+      const dark = Math.floor(elapsed / 24) % 2 === 1;
+      if (dark !== night) {
+        night = dark;
+        field.classList.toggle('night', night);
+      }
+    }
+    last = playing ? now : undefined;
+    if (!finished) requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => {
+    last = undefined;
+  });
+  connectGame(() => {
+    start();
+    requestAnimationFrame(frame);
+  }, action);
+}

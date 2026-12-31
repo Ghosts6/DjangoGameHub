@@ -5,8 +5,8 @@
 {% block game_style %}<link rel="stylesheet" href="{% static 'css/flappy_bird.css' %}">{% endblock %}
 {% block board %}
 <div class="game field" role="img" aria-label="Flappy Bird playfield" aria-describedby="instructions">
-  <div id="block"></div><div id="hole"></div><div id="character"></div>
+  <div class="sky"></div><div id="character"></div>
 </div>
 {% endblock %}
-{% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to flap. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
+{% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to flap. Pass a gate for 1 point. Coins add 1, diamonds 2 and stars 3. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
 {% block game_script %}<script src="{% static 'js/flappy_bird.js' %}"></script>{% endblock %}
