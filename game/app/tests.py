@@ -267,3 +267,22 @@ class HubTests(TestCase):
     def test_guest_no_daily_xp(self):
         self.submit(self.start_round(), 25)
         self.assertContains(self.client.get("/daily/"), "Sign in to earn XP")
+
+    def test_game_tools_and_outcome_audio(self):
+        for game in ("snake", "flappy_bird", "dinosaur", "neon", "tic_tac"):
+            page = self.client.post("/", {"selected_game": game}, follow=True)
+            self.assertContains(page, 'id="game-fullscreen"')
+            self.assertContains(page, 'aria-label="Close game and return to arcade"')
+            self.assertContains(page, 'aria-label="Close result"')
+            if game == "tic_tac":
+                self.assertContains(page, 'class="win-overlay"')
+                for cue in ("o-win", "x-win", "draw"):
+                    self.assertContains(page, f'id="{cue}"')
+                self.assertNotContains(page, 'id="loss"')
+            else:
+                self.assertContains(page, 'id="loss"')
+                self.assertContains(page, 'id="life"', count=int(game == "neon"))
+        self.client.force_login(User.objects.create_user(self.name))
+        page = self.client.get("/akinator/")
+        self.assertContains(page, 'id="game-fullscreen"')
+        self.assertContains(page, 'aria-label="Close game and return to arcade"')

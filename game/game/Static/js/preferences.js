@@ -35,6 +35,7 @@
   window.arcadeSound = (name) => {
     if (!prefs.effects) return;
     const cue = document.getElementById(name);
+    if (!cue) return;
     cue.volume = prefs.effects / 100;
     cue.currentTime = 0;
     cue.play().catch(() => {});
@@ -88,20 +89,51 @@
     }
   };
   const full = document.querySelector('#fullscreen');
-  full.hidden = !document.fullscreenEnabled;
-  full.onclick = async () => {
+  const gameFull = document.querySelector('#game-fullscreen');
+  const root = document.documentElement;
+  full.hidden = !document.fullscreenEnabled && !gameFull;
+
+  // In browsers without native fullscreen, offer the same distraction-free layout.
+  function updateScreen(expanded) {
+    root.classList.toggle('game-focus', expanded && !!gameFull);
+    const label = expanded ? 'Exit fullscreen' : 'Fullscreen';
+    full.textContent = label;
+    if (gameFull) {
+      gameFull.querySelector('span').textContent = label;
+      gameFull.setAttribute('aria-pressed', String(expanded));
+      window.scrollTo(0, 0);
+    }
+  }
+  async function toggleScreen() {
+    if (root.classList.contains('game-focus') && !document.fullscreenElement) {
+      updateScreen(false);
+      return;
+    }
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
+      else await root.requestFullscreen();
     } catch {
-      feedback.textContent = 'Fullscreen unavailable in this browser.';
+      if (gameFull && !document.fullscreenElement) updateScreen(true);
+      else feedback.textContent = 'Fullscreen unavailable in this browser.';
     }
-  };
-  document.addEventListener(
-    'fullscreenchange',
-    () =>
-      (full.textContent = document.fullscreenElement
-        ? 'Exit fullscreen'
-        : 'Fullscreen'),
+  }
+  full.onclick = toggleScreen;
+  if (gameFull) {
+    gameFull.onclick = () => {
+      gameFull.blur();
+      toggleScreen();
+    };
+    document.addEventListener('keydown', (event) => {
+      if (
+        event.key === 'Escape' &&
+        root.classList.contains('game-focus') &&
+        !document.fullscreenElement &&
+        !document.querySelector('dialog[open]')
+      )
+        updateScreen(false);
+    });
+  }
+  document.addEventListener('fullscreenchange', () =>
+    updateScreen(!!document.fullscreenElement),
   );
 })();

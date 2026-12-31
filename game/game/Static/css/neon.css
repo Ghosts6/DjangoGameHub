@@ -1,6 +1,11 @@
 .play {
   --width: min(760px, 75svh);
 }
+@media (min-height: 561px) {
+  .game-focus .play {
+    width: min(100%, calc((100dvh - 200px) * 640 / 540));
+  }
+}
 .viewport {
   touch-action: none;
   background: radial-gradient(ellipse at 50% 0%, #39125d, #0b112b 80%);

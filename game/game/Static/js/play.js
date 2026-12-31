@@ -24,10 +24,13 @@ function showResult(title, game, score) {
   resultDialog.showModal();
 }
 replay.addEventListener('click', () => location.reload());
-resultDialog.addEventListener('cancel', (event) => {
-  event.preventDefault();
-  if (!replay.disabled) replay.focus();
+const viewResult = document.querySelector('#view-result');
+resultDialog.querySelector('.close').onclick = () => resultDialog.close();
+resultDialog.addEventListener('close', () => {
+  viewResult.hidden = false;
+  viewResult.focus();
 });
+viewResult.onclick = () => resultDialog.showModal();
 
 function setPlaying(value) {
   if (finished || value === playing) return;
@@ -51,6 +54,9 @@ function connectGame(start, action) {
   viewport.addEventListener('begin', start, { once: true });
 
   const field = viewport.querySelector('.field');
+  viewport
+    .closest('.play')
+    .style.setProperty('--ratio', field.offsetWidth / field.offsetHeight);
   function scaleField() {
     const scale = viewport.clientWidth / field.offsetWidth;
     field.style.transform = 'scale(' + scale + ')';

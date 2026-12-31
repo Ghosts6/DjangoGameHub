@@ -15,6 +15,15 @@
     linear-gradient(transparent 55%, #201a30),
     url('../img/covers.webp') 100% 87%/201% auto;
 }
+@media (max-height: 560px) {
+  .game-focus .oracle {
+    display: none;
+  }
+  .game-focus #question-area {
+    margin: 12px auto 4px;
+    font-size: 18px;
+  }
+}
 #question-area {
   font-size: clamp(20px, 3vw, 26px);
   max-width: 480px;
