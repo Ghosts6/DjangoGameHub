@@ -11,11 +11,14 @@
   function spawn(x) {
     const n = sequence++;
     const bird = n % 5 === 2;
+    // Alternating overhead birds are scenery, even at the jump apex.
+    const high = bird && n % 10 === 7;
     const width = bird ? 86 : n % 4 === 3 ? 76 : 42;
     const height = bird ? 46 : n % 3 === 1 ? 88 : 68;
-    const base = bird ? 54 : 0;
+    const base = high ? 306 : bird ? 54 : 0;
     const el = document.createElement('div');
     el.className = bird ? 'raptor' : width === 42 ? 'cactus single' : 'cactus';
+    if (high) el.classList.add('overhead');
     Object.assign(el.style, {
       width: width + 'px',
       height: height + 'px',
@@ -23,7 +26,7 @@
       left: x + 'px',
     });
     field.append(el);
-    hazards.push({ el, x, width, height, base });
+    hazards.push({ el, x, width, height, base, high });
   }
   function jump() {
     if (jumpTime > 0) return;
@@ -47,6 +50,7 @@
       h.x -= speed * dt;
       h.el.style.left = h.x + 'px';
       if (
+        !h.high &&
         h.x + 6 < 156 &&
         h.x + h.width - 6 > 101 &&
         height + 6 < h.base + h.height &&

@@ -96,3 +96,75 @@
 .reduce .dino {
   animation: none;
 }
+.game .sky:before {
+  bottom: 64%;
+  background-position:
+    0 34px,
+    0 0,
+    0 0;
+}
+.raptor.overhead {
+  opacity: 0.68;
+  transform: scale(0.64);
+}
+.balloon {
+  position: absolute;
+  left: 0;
+  top: 74px;
+  width: 58px;
+  height: 68px;
+  border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    #fff2a9 0 18%,
+    #ef664d 20% 43%,
+    #ffd988 45% 56%,
+    #a53251 58%
+  );
+  box-shadow:
+    inset -7px -12px 14px #76204855,
+    inset 6px 7px 10px #fff7;
+  pointer-events: none;
+  transform: translateX(210px);
+}
+.balloon:before,
+.balloon:after {
+  content: '';
+  position: absolute;
+}
+.balloon:before {
+  left: 19px;
+  top: 62px;
+  width: 16px;
+  height: 19px;
+  border-inline: 2px solid #663645;
+}
+.balloon:after {
+  left: 19px;
+  top: 79px;
+  width: 20px;
+  height: 13px;
+  border-radius: 2px 2px 6px 6px;
+  background: #693444;
+  border-top: 3px solid #ffb951;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .balloon {
+    animation: drift 48s linear infinite;
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate(1050px, 18px);
+  }
+  45% {
+    transform: translate(540px, -28px);
+  }
+  100% {
+    transform: translate(-80px, 18px);
+  }
+}
+/* Cover the daytime sun completely, leaving the mesas visible below it. */
+.game .sky {
+  background: linear-gradient(#0e183e, #353565 45%, #32356dbb 64%, #21193a88);
+}

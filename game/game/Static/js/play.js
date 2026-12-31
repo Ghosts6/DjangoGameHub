@@ -105,6 +105,7 @@ function connectRunner(step, action, start = () => {}) {
   let elapsed = 0;
   let night = false;
   const field = viewport.querySelector('.field');
+  const sky = field.querySelector('.sky');
   function frame(now) {
     if (playing && last !== undefined) {
       let dt = Math.min(0.075, (now - last) / 1000);
@@ -115,6 +116,10 @@ function connectRunner(step, action, start = () => {}) {
         dt -= tick;
       }
       const dark = Math.floor(elapsed / 24) % 2 === 1;
+      // Fade for the last six seconds of each phase, freezing on pause.
+      const t = Math.max(0, ((elapsed % 24) - 18) / 6);
+      const blend = t * t * (3 - 2 * t);
+      sky.style.opacity = dark ? 1 - blend : blend;
       if (dark !== night) {
         night = dark;
         field.classList.toggle('night', night);

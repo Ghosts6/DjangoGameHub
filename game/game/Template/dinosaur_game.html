@@ -5,8 +5,8 @@
 {% block game_style %}<link rel="stylesheet" href="{% static 'css/dinosaur_game.css' %}">{% endblock %}
 {% block board %}
 <div class="game field" role="img" aria-label="Dino Run playfield" aria-describedby="instructions">
-  <div class="sky"></div><div class="dino"></div>
+  <div class="sky"></div><div class="balloon" aria-hidden="true"></div><div class="dino"></div>
 </div>
 {% endblock %}
-{% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to jump over cacti and birds. Speed increases every 2 seconds. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
+{% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to jump over cacti and low birds. High birds and balloons are safe. Speed increases every 2 seconds. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
 {% block game_script %}<script src="{% static 'js/dinosaur_game.js' %}"></script>{% endblock %}
