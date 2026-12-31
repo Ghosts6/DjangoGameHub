@@ -277,7 +277,9 @@ class HubTests(TestCase):
         for game in ("snake", "flappy_bird", "dinosaur", "neon", "tic_tac"):
             page = self.client.post("/", {"selected_game": game}, follow=True)
             self.assertContains(page, 'id="game-fullscreen"')
-            self.assertContains(page, 'aria-label="Close game and return to arcade"')
+            self.assertNotContains(page, "Close game and return to arcade")
+            self.assertContains(page, 'class="minimize-icon"')
+            self.assertContains(page, 'id="gate"', count=int(game == "flappy_bird"))
             self.assertContains(page, 'aria-label="Close result"')
             if game == "tic_tac":
                 self.assertContains(page, 'class="win-overlay"')
@@ -290,7 +292,7 @@ class HubTests(TestCase):
         self.client.force_login(User.objects.create_user(self.name))
         page = self.client.get("/akinator/")
         self.assertContains(page, 'id="game-fullscreen"')
-        self.assertContains(page, 'aria-label="Close game and return to arcade"')
+        self.assertNotContains(page, "Close game and return to arcade")
 
     @patch("app.akinator.next_question")
     def test_ai_only_game_inputs_and_bounded_outputs(self, ask):

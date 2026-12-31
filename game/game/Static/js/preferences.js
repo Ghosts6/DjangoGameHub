@@ -38,7 +38,7 @@
     if (!prefs.effects) return;
     const cue = document.getElementById(name);
     if (!cue) return;
-    cue.volume = prefs.effects / 100;
+    cue.volume = (prefs.effects / 100) * (name === 'gate' ? 0.5 : 1);
     cue.currentTime = 0;
     cue.play().catch(() => {});
   };
@@ -111,7 +111,9 @@
     const label = expanded ? 'Exit fullscreen' : 'Fullscreen';
     full.textContent = label;
     if (gameFull) {
-      gameFull.querySelector('span').textContent = label;
+      gameFull.querySelector('.screen-label').textContent = expanded
+        ? 'Minimize'
+        : 'Fullscreen';
       gameFull.setAttribute('aria-pressed', String(expanded));
       window.scrollTo(0, 0);
     }

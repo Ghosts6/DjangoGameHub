@@ -51,10 +51,13 @@
     field.append(el);
     gates.push({ x, el, center, gap, bonus });
   }
-  function award(value) {
+  const gate = document.querySelector('#gate');
+  gate.preservesPitch = false;
+  gate.playbackRate = 0.7;
+  function award(value, sound) {
     points += value;
     score.textContent = points;
-    arcadeSound('coin');
+    arcadeSound(sound);
   }
   function step(dt) {
     elapsed += dt;
@@ -89,11 +92,11 @@
         Math.abs(g.center - y) < 36
       ) {
         g.bonus.hidden = true;
-        award(2);
+        award(2, 'coin');
       }
       if (!g.passed && g.x + width < 116) {
         g.passed = true;
-        award(1);
+        award(1, 'gate');
       }
     }
     if (gates[0].x < -width) gates.shift().el.remove();

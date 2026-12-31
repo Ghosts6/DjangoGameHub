@@ -22,6 +22,9 @@
 <audio id="music" loop preload="none" src="{% static 'audio/loop.mp3' %}"></audio>
 <audio id="coin" preload="none" src="{% static 'audio/coin.mp3' %}"></audio>
 <audio id="bounce" preload="none" src="{% static 'audio/bounce.mp3' %}"></audio>
+{% if request.resolver_match.url_name == 'Flappy_Bird' %}
+<audio id="gate" preload="auto" src="{% static 'audio/bounce.mp3' %}"></audio>
+{% endif %}
 {% if match_token %}
 <audio id="o-win" preload="auto" src="{% static 'audio/o-win.mp3' %}"></audio>
 <audio id="x-win" preload="auto" src="{% static 'audio/x-win.mp3' %}"></audio>
