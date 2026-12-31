@@ -5,14 +5,16 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 
-from .models import Guest
+from .models import GameScore, Guest
 
 
 @override_settings(
     SECURE_SSL_REDIRECT=False,
     STORAGES={
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
     },
 )
 class HubTests(TestCase):
@@ -22,7 +24,10 @@ class HubTests(TestCase):
 
     def test_auth_flow(self):
         password = secrets.token_urlsafe(24)
-        self.client.post("/register/", dict(username=self.name, password1=password, password2=password))
+        self.client.post(
+            "/register/",
+            dict(username=self.name, password1=password, password2=password),
+        )
         self.assertIn("_auth_user_id", self.client.session)
         self.assertEqual(self.client.get("/logout/").status_code, 405)
         self.client.post("/logout/")
@@ -32,7 +37,9 @@ class HubTests(TestCase):
 
     def test_short_password_rejected(self):
         short = secrets.token_hex(3)
-        self.client.post("/register/", dict(username=self.name, password1=short, password2=short))
+        self.client.post(
+            "/register/", dict(username=self.name, password1=short, password2=short)
+        )
         self.assertFalse(User.objects.exists())
 
     def test_login_throttle(self):
@@ -41,7 +48,9 @@ class HubTests(TestCase):
         self.assertEqual(self.client.post("/login/").status_code, 429)
 
     def test_invalid_selection(self):
-        self.assertEqual(self.client.post("/", {"selected_game": "invalid"}).status_code, 400)
+        self.assertEqual(
+            self.client.post("/", {"selected_game": "invalid"}).status_code, 400
+        )
         self.assertFalse(Guest.objects.exists())
 
     def test_guest_session(self):
@@ -60,13 +69,17 @@ class HubTests(TestCase):
             self.assertEqual(self.answer("start_game").status_code, 503)
 
     def answer(self, answer, **extra):
-        return self.client.post("/akinator/", {"answer": answer, **extra}, content_type="application/json")
+        return self.client.post(
+            "/akinator/", {"answer": answer, **extra}, content_type="application/json"
+        )
 
     @patch("app.akinator.next_question")
     def test_ai_history_confirmation_and_quota(self, ask):
         self.client.force_login(User.objects.create_user(self.name))
         ask.side_effect = ["Is the character real?", "GUESS: Someone"]
-        with self.settings(OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=2):
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=2
+        ):
             self.assertEqual(self.answer("start_game", history=[]).status_code, 400)
             self.assertEqual(self.answer("yes").status_code, 400)
             self.assertIn("question", self.answer("start_game").json())
@@ -80,6 +93,52 @@ class HubTests(TestCase):
     @patch("app.akinator.next_question", return_value="")
     def test_ai_provider_failure(self, ask):
         self.client.force_login(User.objects.create_user(self.name))
-        with self.settings(OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1):
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1
+        ):
             self.assertEqual(self.answer("start_game").status_code, 502)
             self.assertNotIn("ai_history", self.client.session)
+
+    def start_round(self):
+        response = self.client.post("/", {"selected_game": "snake"}, follow=True)
+        return response.context["round_token"]
+
+    def submit(self, token, score, game="snake"):
+        return self.client.post(
+            "/save_score/",
+            {"game": game, "score": score, "round": token},
+            content_type="application/json",
+        )
+
+    def test_invalid_scores(self):
+        token = self.start_round()
+        for score in (-1, "5", False, 1.5, 11, 900000, None):
+            self.assertEqual(self.submit(token, score).status_code, 400)
+        self.assertEqual(self.submit(token, 0, "other").status_code, 400)
+        self.assertEqual(self.submit(token, 0, "dinosaur").status_code, 403)
+        self.assertEqual(self.submit(token + "x", 0).status_code, 400)
+        self.assertFalse(GameScore.objects.exists())
+
+    def test_unique_player_ranking_and_replay(self):
+        token = self.start_round()
+        first = self.submit(token, 5)
+        self.assertEqual(self.submit(token, 5).status_code, 409)
+        self.assertEqual(self.submit(first.json()["round"], 10).status_code, 200)
+        self.client.force_login(User.objects.create_user(self.name))
+        self.assertEqual(self.submit(token, 5).status_code, 403)
+        self.assertEqual(self.submit(self.start_round(), 15).status_code, 200)
+        winners = self.client.get("/top_scores/").context["snake_top_scores"]
+        self.assertEqual([row.score for row in winners], [15, 10])
+        self.assertEqual(GameScore.objects.count(), 3)
+
+    def test_json_and_csrf(self):
+        self.start_round()
+        for payload in ["[1]", "{", "null", " " * 1025]:
+            response = self.client.post(
+                "/save_score/", payload, content_type="application/json"
+            )
+            self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.client.get("/save_score/").status_code, 405)
+        self.assertEqual(
+            Client(enforce_csrf_checks=True).post("/save_score/").status_code, 403
+        )

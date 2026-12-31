@@ -21,30 +21,24 @@ let snakeSegments = [];
 
 function setRandomPosition(fruit) {
     const container = document.querySelector('.game-container');
-    const containerRect = container.getBoundingClientRect();
     const gridSize = 20;
-    const maxX = Math.floor((containerRect.width - gridSize) / gridSize);
-    const maxY = Math.floor((containerRect.height - gridSize) / gridSize);
-    
-    let newX, newY;
-    let validPosition = false;
-
-    while (!validPosition) {
-        newX = Math.floor(Math.random() * maxX) * gridSize;
-        newY = Math.floor(Math.random() * maxY) * gridSize;
-        validPosition = true;
-
-        // Check collision with snake
-        for (const segment of snakeSegments) {
-            const segLeft = parseInt(segment.element.style.left);
-            const segTop = parseInt(segment.element.style.top);
-            if (segLeft === newX && segTop === newY) {
-                validPosition = false;
-                break;
-            }
+    const occupied = new Set(snakeSegments.map(s => s.left + ',' + s.top));
+    for (const other of container.querySelectorAll('.fruit')) {
+        if (other !== fruit && other.style.display !== 'none') {
+            occupied.add(parseInt(other.style.left) + ',' + parseInt(other.style.top));
         }
     }
-
+    const free = [];
+    for (let x = 0; x + gridSize <= container.clientWidth; x += gridSize) {
+        for (let y = 0; y + gridSize <= container.clientHeight; y += gridSize) {
+            if (!occupied.has(x + ',' + y)) free.push([x, y]);
+        }
+    }
+    if (!free.length) {
+        fruit.style.display = 'none';
+        return;
+    }
+    const [newX, newY] = free[Math.floor(Math.random() * free.length)];
     fruit.style.position = 'absolute';
     fruit.style.left = `${newX}px`;
     fruit.style.top = `${newY}px`;
@@ -86,36 +80,6 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.appendChild(startMessage);
 
     const fruits = document.querySelectorAll('.fruit');
-
-    function sendScoreToBackend(playerName, score) {
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        fetch('/save_score/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
-            body: JSON.stringify({ game: 'snake', score: score })
-        })
-        .then(response => response.json())
-        .then(data => {
-            console.log('Score save response:', data);
-            // Optionally, update the displayed top score if the new score is higher
-            const topScoreElement = document.querySelector('.top-score-container ul li');
-            if (topScoreElement) {
-                const currentTopScoreText = topScoreElement.innerText;
-                const currentTopScoreMatch = currentTopScoreText.match(/\d+/);
-                const currentTopScore = currentTopScoreMatch ? parseInt(currentTopScoreMatch[0]) : 0;
-
-                if (score > currentTopScore) {
-                    let userDisplay = playerName;
-                    // Assuming the backend response might include the actual top score user/guest name
-                    // For now, we'll just use the current player's name if it's a new top score
-                    topScoreElement.innerHTML = `${userDisplay} - ${score}`;
-                }
-            }
-        })
-        .catch(error => {
-            console.error('Error saving score:', error);
-        });
-    }
 
     function eatFruit(fruit) {
         const points = parseInt(fruit.getAttribute('data-points'));
@@ -270,9 +234,7 @@ document.addEventListener("DOMContentLoaded", function () {
         game.isRunning = false;
         game.isOver = true;
 
-        const score = parseInt(elements.scoreDisplay.innerText);
-        const playerName = document.getElementById('playerName').innerText;
-        sendScoreToBackend(playerName, score);
+        const score = game.score;
 
         const gameOverPopup = document.createElement('div');
         gameOverPopup.className = 'game-over-popup';
@@ -305,19 +267,20 @@ document.addEventListener("DOMContentLoaded", function () {
         buttonsContainer.append(homeBtn, playAgainBtn, topScoreBtn);
         gameOverPopup.appendChild(buttonsContainer);
         document.body.appendChild(gameOverPopup);
+        saveScore('snake', score, playAgainBtn);
     }
 
     function handleKeyPress(event) {
         const key = event.key.toLowerCase();
         const validKeys = ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
         if (!validKeys.includes(key)) return;
+        event.preventDefault();
 
         if (game.waitingForStart) {
             game.waitingForStart = false;
             const startMessage = document.querySelector('.start-message');
             if (startMessage) startMessage.remove();
             startGame();
-            return;
         }
 
         if (game.isOver || game.isPaused) return;

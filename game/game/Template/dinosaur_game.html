@@ -13,7 +13,8 @@
     <meta name="theme-color" content="#ffffff">   
     <title>Dinosaur-Game</title>
 </head>
-<body>
+<body data-round="{{ round_token }}">
+    <script src="{% static 'js/scores.js' %}"></script>
     {% csrf_token %}
     <div id="clock" class="clock">00:00:00</div>
     <a href="/">

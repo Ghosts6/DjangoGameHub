@@ -1,17 +1,22 @@
 import json
 import os
+import time
+import uuid
 
 from django.conf import settings
-from django.core.exceptions import RequestDataTooBig
-
-from . import akinator as ai
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
+from django.core import signing
+from django.core.exceptions import RequestDataTooBig
+from django.db.models import F, Window
+from django.db.models.functions import RowNumber
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from . import akinator as ai
 from .form import UserForm
 from .limits import limited
 from .models import GameScore, Guest
@@ -82,33 +87,59 @@ def home(request):
             request.session["guest_id"] = guest.pk
         return redirect(GAMES[selection])
 
-    return render(request, "home.html", {
-        "login_form": AuthenticationForm(), "register_form": UserForm(),
-    })
+    return render(
+        request,
+        "home.html",
+        {
+            "login_form": AuthenticationForm(),
+            "register_form": UserForm(),
+        },
+    )
 
 
-def Snake_Game(request):
-    if not request.user.is_authenticated and not request.session.get('guest_id'):
-        return redirect('home')
-    top_score = GameScore.objects.filter(game='snake').order_by('-score').first()
-    return render(request, 'snake.html', {'top_score': top_score})
+SCORED_GAMES = {
+    "snake": "snake",
+    "flappy_bird": "flappy_bird",
+    "dinosaur": "dinosaur_game",
+}
 
-def Flappy_Bird(request):
-    if not request.user.is_authenticated and not request.session.get('guest_id'):
-        return redirect('home')
-    top_score = GameScore.objects.filter(game='flappy_bird').order_by('-score').first()
-    return render(request, 'flappy_bird.html', {'top_score': top_score})
 
-def Tic_Tac_Toe(request):
-    if not request.user.is_authenticated and not request.session.get('guest_id'):
-        return redirect('home')
-    return render(request, 'tic_tac_toe.html')
+def player(request):
+    if request.user.is_authenticated:
+        return {"user_id": request.user.pk}
+    guest_id = request.session.get("guest_id")
+    if guest_id:
+        if Guest.objects.filter(pk=guest_id).exists():
+            return {"guest_id": guest_id}
+        request.session.pop("guest_id")
+    return None
 
-def Dinosaur_Game(request):
-    if not request.user.is_authenticated and not request.session.get('guest_id'):
-        return redirect('home')
-    top_score = GameScore.objects.filter(game='dinosaur').order_by('-score').first()
-    return render(request, 'dinosaur_game.html', {'top_score': top_score})
+
+def new_round(game, owner):
+    return signing.dumps(
+        [game, owner, str(uuid.uuid4()), time.time()], salt="game-round"
+    )
+
+
+@never_cache
+@require_GET
+def play(request, game):
+    owner = player(request)
+    if not owner:
+        return redirect("home")
+    if game == "tic_tac":
+        return render(request, "tic_tac_toe.html")
+    return render(
+        request,
+        SCORED_GAMES[game] + ".html",
+        {
+            "round_token": new_round(game, owner),
+            "top_score": GameScore.objects.filter(game=game)
+            .order_by("-score", "id")
+            .first(),
+        },
+    )
+
 
 def json_body(request):
     if request.content_type != "application/json":
@@ -147,14 +178,22 @@ def akinator(request):
         request.session.pop("ai_active", None)
         request.session.pop("ai_guess", None)
         return JsonResponse({"success": True})
-    elif answer in ai.ANSWERS and (answer == "guess_no") == request.session.get("ai_guess"):
+    elif answer in ai.ANSWERS and (answer == "guess_no") == request.session.get(
+        "ai_guess"
+    ):
         if len(history) >= 2 * ai.MAX_TURNS:
-            return JsonResponse({"error": "Turn limit reached. Reset to play again."}, status=400)
+            return JsonResponse(
+                {"error": "Turn limit reached. Reset to play again."}, status=400
+            )
         history = [*history, {"role": "user", "content": ai.ANSWERS[answer]}]
     else:
         return JsonResponse({"error": "Invalid answer."}, status=400)
 
-    if not settings.OPENAI_API_KEY or not settings.OPENAI_MODEL or settings.AI_DAILY_LIMIT <= 0:
+    if (
+        not settings.OPENAI_API_KEY
+        or not settings.OPENAI_MODEL
+        or settings.AI_DAILY_LIMIT <= 0
+    ):
         return JsonResponse({"error": "Akinator is currently disabled."}, status=503)
     if limited(request, "ai", 20) or not ai.reserve_call():
         return JsonResponse({"error": "Request limit reached. Try later."}, status=429)
@@ -170,36 +209,70 @@ def akinator(request):
     return JsonResponse({"guess" if is_guess else "question": text})
 
 
+@require_POST
 def save_score(request):
-    if request.method == 'POST':
-        data = json.loads(request.body)
-        game = data.get('game')
-        score = data.get('score')
-        if request.user.is_authenticated:
-            GameScore.objects.create(user=request.user, game=game, score=score)
-            return JsonResponse({'message': 'Score saved successfully'})
-        elif request.session.get('guest_id'):
-            guest = Guest.objects.get(id=request.session.get('guest_id'))
-            GameScore.objects.create(guest=guest, game=game, score=score)
-            return JsonResponse({'message': 'Score saved for guest successfully'})
-        else:
-            return JsonResponse({'message': 'Invalid request'}, status=400)
+    if limited(request, "scores", 40):
+        return JsonResponse({"error": "Too many submissions."}, status=429)
+    owner = player(request)
+    if not owner:
+        return JsonResponse({"error": "Start a game first."}, status=403)
+    data = json_body(request)
+    game, score, token = data.get("game"), data.get("score"), data.get("round")
+    if (
+        not isinstance(game, str)
+        or game not in SCORED_GAMES
+        or type(score) is not int
+        or score < 0
+        or not isinstance(token, str)
+    ):
+        return JsonResponse({"error": "Invalid score."}, status=400)
+    try:
+        original_game, original_owner, round_id, started = signing.loads(
+            token, salt="game-round", max_age=86400
+        )
+    except (signing.BadSignature, ValueError):
+        return JsonResponse({"error": "Invalid or expired round."}, status=400)
+    if original_game != game or original_owner != owner:
+        return JsonResponse({"error": "Wrong round."}, status=403)
+
+    # Reject impossible rates, allowing for clock skew and animation timing.
+    elapsed = max(0, time.time() - started) + 1
+    if game == "snake":
+        valid = score % 5 == 0 and score <= elapsed * 70
     else:
-        return JsonResponse({'message': 'Invalid request method'}, status=400)
+        valid = score <= elapsed / 2
+    if not valid:
+        return JsonResponse({"error": "Implausible score."}, status=400)
+    _, created = GameScore.objects.get_or_create(
+        round_id=round_id, defaults={**owner, "game": game, "score": score}
+    )
+    if not created:
+        return JsonResponse({"error": "Round already saved."}, status=409)
+    return JsonResponse({"round": new_round(game, owner)})
+
+
+def leaders(game):
+    order = [F("score").desc(), F("id").asc()]
+    return (
+        GameScore.objects.filter(game=game)
+        .select_related("user", "guest")
+        .annotate(
+            rank=Window(
+                RowNumber(), partition_by=["user_id", "guest_id"], order_by=order
+            )
+        )
+        .filter(rank=1)
+        .order_by(*order)[:5]
+    )
+
 
 def top_scores(request):
-    snake_top_scores = GameScore.objects.filter(game='snake').order_by('-score')[:5]
-    flappy_top_scores = GameScore.objects.filter(game='flappy_bird').order_by('-score')[:5]
-    dinosaur_top_scores = GameScore.objects.filter(game='dinosaur').order_by('-score')[:5]
-
-    return render(request, 'top_scores.html', {
-        'snake_top_scores': snake_top_scores,
-        'flappy_top_scores': flappy_top_scores,
-        'dinosaur_top_scores': dinosaur_top_scores,
-    })
-
-def custom_404(request, exception):
-    return render(request, '404.html', status=404)
-
-def custom_500(request):
-    return render(request, '500.html', status=500)
+    return render(
+        request,
+        "top_scores.html",
+        {
+            "snake_top_scores": leaders("snake"),
+            "flappy_top_scores": leaders("flappy_bird"),
+            "dinosaur_top_scores": leaders("dinosaur"),
+        },
+    )

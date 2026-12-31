@@ -50,7 +50,7 @@ var jumped = false;
 dino.classList.remove("jump");
 
 function jump(){
-    if(jumped)return
+    if(jumped || !isGameRunning)return
     dino.classList.add("jump")
     jumped = true
     setTimeout(function(){
@@ -73,7 +73,7 @@ function updateScore() {
     }
 }
 
-setInterval(updateScore, 2000);
+let scoreTimer = setInterval(updateScore, 2000);
 
 function checkCollision() {
     var dinoRect = dino.getBoundingClientRect();
@@ -100,9 +100,9 @@ function endGame() {
     }
 
     stopStopwatch();
+    clearInterval(scoreTimer);
     isGameRunning = false;
     isGameOver = true;
-    saveDinosaurScore("PlayerName", score);
     pauseGameAnimations();
     displayGameOverPopup();
 }
@@ -131,7 +131,6 @@ function displayGameOverPopup() {
 
     const playAgainButton = createButton('Play Again', () => {
         restartGame();
-        document.body.removeChild(gameOverPopup);
     });
 
     const topScoreButton = createButton('Top Score', () => {
@@ -145,6 +144,7 @@ function displayGameOverPopup() {
     gameOverPopup.appendChild(buttonsContainer);
 
     document.body.appendChild(gameOverPopup);
+    saveScore('dinosaur', score, playAgainButton);
 }
 
 function createButton(text, clickHandler) {
@@ -158,7 +158,8 @@ function restartGame() {
     isGameRunning = true;
     isGameOver = false;
     score = 0;
-    updateScore();
+    scoreboard.textContent = 'Score: 0';
+    scoreTimer = setInterval(updateScore, 2000);
     removeGameOverPopup();
     document.querySelector('.game').classList.remove('lost');
     document.querySelector('.dino').classList.remove('lost-animation');
@@ -189,25 +190,3 @@ function removeGameOverPopup() {
 
 gameLoop();
 startStopwatch();
-
-function saveDinosaurScore(playerName, score) {
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    fetch('/save_score/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': csrfToken
-        },
-        body: JSON.stringify({
-            game: 'dinosaur',
-            score: score,
-        }),
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log('Score saved successfully:', data.message);
-    })
-    .catch(error => {
-        console.error('Error saving score:', error);
-    });
-}

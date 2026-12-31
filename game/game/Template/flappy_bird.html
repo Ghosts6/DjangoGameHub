@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" onclick="jump()">
+<html lang="en">
 <head>
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon/favicon-32x32.png'%}">
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon/favicon-16x16.png'%}">
@@ -13,7 +13,8 @@
     <meta name="theme-color" content="#ffffff">   
     <title>Flappy Bird</title>
 </head>
-<body>
+<body data-round="{{ round_token }}">
+    <script src="{% static 'js/scores.js' %}"></script>
     {% csrf_token %}
     <div id="clock" class="clock">00:00:00</div>
     <a href="/">
@@ -25,7 +26,7 @@
         <div id="block"></div>
         <div id="hole"></div>
         <div id="character"></div>  
-        <div id="score" id="score">0</div>   
+        <div id="score">0</div>
     </div>
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script src="{% static 'js/flappy_bird.js'%}"></script>

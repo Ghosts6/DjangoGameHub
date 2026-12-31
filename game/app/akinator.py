@@ -26,14 +26,16 @@ def reserve_call():
     # Conditional update enforces a shared daily ceiling across workers.
     day = timezone.localdate()
     DailyAIUsage.objects.get_or_create(day=day)
-    return DailyAIUsage.objects.filter(day=day, calls__lt=settings.AI_DAILY_LIMIT).update(
-        calls=F("calls") + 1
-    )
+    return DailyAIUsage.objects.filter(
+        day=day, calls__lt=settings.AI_DAILY_LIMIT
+    ).update(calls=F("calls") + 1)
 
 
 def next_question(history):
     try:
-        with OpenAI(api_key=settings.OPENAI_API_KEY, timeout=12, max_retries=0) as client:
+        with OpenAI(
+            api_key=settings.OPENAI_API_KEY, timeout=12, max_retries=0
+        ) as client:
             response = client.chat.completions.create(
                 model=settings.OPENAI_MODEL,
                 messages=[{"role": "system", "content": PROMPT}, *history],

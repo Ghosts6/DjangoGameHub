@@ -140,11 +140,12 @@ function endGame() {
 
     isGameRunning = false;
     isGameOver = true;
-    document.getElementById('scoreInput').value = counter;
-    document.getElementById('yourFormId').submit();
+    stopStopwatch();
+    saveScore('flappy_bird', counter, playAgainButton);
 }
 
 function resetGame() {
+    startStopwatch();
     counter = 0;
     isGameRunning = true;
     isGameOver = false;
@@ -156,20 +157,5 @@ function resetGame() {
     game.style.animation = gameAnimation;
 }
 
-function sendScoreToBackend(score) {
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-
-    fetch('/save_score/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': csrfToken,
-        },
-        body: JSON.stringify({
-            game: 'flappy_bird',
-            score: score,
-        }),
-    });
-}
-
+game.addEventListener('click', jump);
 startStopwatch();

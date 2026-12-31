@@ -13,7 +13,8 @@
     <title>Snake Game</title>
     <link rel="stylesheet" href="{% static 'css/snake.css' %}">
 </head>
-<body>
+<body data-round="{{ round_token }}">
+    <script src="{% static 'js/scores.js' %}"></script>
     {% csrf_token %}
     <div id="particles-js"></div>
     <div class="game-container">
@@ -35,7 +36,7 @@
         <p>Top Score:</p>
         <ul>
             {% if top_score %}
-                <li>
+                <li data-best="{{ top_score.score }}">
                     {% if top_score.user %}
                         {{ top_score.user.username }}
                     {% elif top_score.guest %}
@@ -46,7 +47,7 @@
                     - {{ top_score.score }}
                 </li>
             {% else %}
-                <li>No top score yet.</li>
+                <li data-best="-1">No top score yet.</li>
             {% endif %}
         </ul>
     </div>
