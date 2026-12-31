@@ -1,0 +1,26 @@
+namespace collision
+
+// Interleaved brick origins. Preserve the game's strict edges and hit ordering.
+@export("first_hit")
+pub fn first_hit(xy: [f64], x: f64, y: f64) -> i32 {
+    let i: u64 = 0
+    let brick: i32 = 0
+    while i + 1 < xy.len {
+        let bx = xy[i]
+        let by = xy[i + 1]
+        if x > bx - 8.0 && x < bx + 70.0 && y > by - 8.0 && y < by + 31.0 {
+            return brick
+        }
+        i = i + 2
+        brick = brick + 1
+    }
+    -1
+}
+
+test "first overlapping brick wins, edges are open" {
+    let xy: [f64; 4] = [17.0, 32.0, 85.0, 32.0]
+    assert first_hit(xy, 9.0, 32.0) == -1
+    assert first_hit(xy, 82.0, 32.0) == 0
+    assert first_hit(xy, 87.0, 32.0) == 1
+    assert first_hit(xy, 85.0, 63.0) == -1
+}
