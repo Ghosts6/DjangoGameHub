@@ -324,3 +324,24 @@ class HubTests(TestCase):
                 self.assertEqual(self.answer("start_game").status_code, 200)
             self.assertEqual(self.answer("start_game").status_code, 429)
             self.assertEqual(ask.call_count, 35)
+
+    def test_flappy_bonus_score_bound(self):
+        response = self.client.post("/", {"selected_game": "flappy_bird"}, follow=True)
+        token = response.context["round_token"]
+        self.assertEqual(self.submit(token, 999, "flappy_bird").status_code, 400)
+        self.assertEqual(self.submit(token, 3, "flappy_bird").status_code, 200)
+
+    @patch("app.akinator.next_question")
+    def test_ai_requires_login_and_csrf(self, ask):
+        self.assertEqual(self.answer("start_game").status_code, 403)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(User.objects.create_user(self.name))
+        response = client.post(
+            "/akinator/", {"answer": "start_game"}, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 403)
+        ask.assert_not_called()
+
+    def test_footer_requires_secure_link(self):
+        with self.settings(DEVELOPER_URL="javascript:void(0)"):
+            self.assertNotContains(self.client.get("/"), "javascript:void")

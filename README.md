@@ -4,10 +4,10 @@ Play six browser games with keyboard, mouse or touch controls. The project uses 
 
 ## Games
 
-- **Neon Breaker** — Move the paddle with the mouse, drag or use the arrow keys. Chain brick hits for up to 5× points. Catch M for multiball, W for a wider paddle and L for automatic lasers.
+- **Neon Breaker** — Move the paddle with the mouse, drag or use the arrow keys. Clear six rotating formations and chain hits for up to 5× points. Catch B to break through bricks, S for a shield, M for multiball, W for a wider paddle and L for automatic lasers.
 - **Snake** — Collect fruit while avoiding the walls and your tail.
-- **Dino Run** — Jump over cacti and survive as long as possible.
-- **Flappy Bird** — Tap or press Space to fly between obstacles.
+- **Dino Run** — Jump over cacti and low birds as the desert speeds up through day and night.
+- **Flappy Bird** — Tap or press Space to fly through gates. Each gate earns one point. Coins, diamonds and stars add one, two and three points.
 - **Tic-Tac-Toe** — Two local players take turns on the same device.
 - **Akinator** — Sign in and answer questions about a character. Requires optional OpenAI configuration.
 
@@ -45,6 +45,7 @@ Guests can play all games except Akinator. Sign in before a round to earn XP. Op
     - Generate a fresh `SECRET_KEY` using the command in the template.
     - Set `ALLOWED_HOSTS` to the local address you open in your browser, without its port.
     - Set `DEBUG=True` for local development so Django serves the game assets.
+    - Optional: set `DEVELOPER_URL` to your public HTTPS GitHub profile URL for the footer.
     - Akinator is off by default. To opt in, set `OPENAI_API_KEY`, a Chat Completions model in `OPENAI_MODEL`, and a positive `AI_DAILY_LIMIT` for all players combined. Sign in to play. The limit counts requests, including failed attempts, and does not cap spending. A budget of 300 allows ten full 30-turn rounds. Short windows limit each account to 40 turns and six starts per minute and each network peer to 100 turns per minute per cache instance.
 
     Django creates a local SQLite database during migration by default. For PostgreSQL, create an empty local database and set `PGDATABASE` to its name. The driver reads the standard libpq connection variables. Verify the database selection before migrating.
