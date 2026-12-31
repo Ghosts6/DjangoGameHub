@@ -140,6 +140,7 @@ nav a,
   font-weight: 700;
 }
 .brand-mark {
+  --depth: 10px;
   --mark: url('../img/gamehub-k.svg');
   position: relative;
   width: 42px;
@@ -147,22 +148,74 @@ nav a,
   flex: none;
   pointer-events: none;
   transform-style: preserve-3d;
-  transform: perspective(180px) rotateX(-7deg) rotateY(12deg);
+  transform: perspective(190px) rotateX(-14deg) rotateY(23deg);
 }
 .brand-mark > span {
   position: absolute;
   inset: 0;
 }
+.brand-mark .k-edge {
+  inset: auto;
+  height: var(--depth);
+  transform-origin: top left;
+  background: linear-gradient(
+      #ffc3af,
+      #8976cf 24%,
+      #495591 49%,
+      #565394 50%,
+      #252352 80%,
+      #161435
+    )
+    0 0/100% 200%;
+}
 .main-k-letter {
   background: var(--mark) center/contain no-repeat;
+  transform: translateZ(0.1px);
+}
+.main-k-letter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  mask: var(--mark) center/contain no-repeat;
+  background: linear-gradient(
+      112deg,
+      transparent 35%,
+      #fff5 42%,
+      #fff 47%,
+      #fff2 51%,
+      transparent 53%,
+      #fff9 56%,
+      transparent 62%
+    )
+    110% 0/320% 100% no-repeat;
+}
+.brand-mark::before {
+  content: '';
+  position: absolute;
+  inset: -32%;
+  background: radial-gradient(
+    ellipse,
+    #ff9eab80 4%,
+    #758cff4d 39%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: translateZ(calc(-1 * var(--depth) - 1px));
+}
+.brand:is(:hover, :focus-visible) .brand-mark::before {
+  opacity: 1;
+}
+@keyframes glass-sweep {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -10% 0;
+  }
 }
 .brand-mark [class$='-shadow'] {
   mask: var(--mark) center/contain no-repeat;
-  transform: translate3d(
-    calc(-0.42px * var(--layer)),
-    calc(0.42px * var(--layer)),
-    calc(-1px * var(--layer))
-  );
+  transform: translateZ(calc(var(--depth) * var(--layer) / -5));
 }
 .first-shadow {
   --layer: 1;
@@ -185,6 +238,12 @@ nav a,
   background: #242449;
 }
 @media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .brand-mark::before {
+    transition: opacity 240ms ease-out;
+  }
+  html:not(.reduce) .brand:is(:hover, :focus-visible) .main-k-letter::after {
+    animation: glass-sweep 950ms ease-in-out both;
+  }
   html:not(.reduce) .brand-mark {
     transition: transform 260ms ease-out;
   }
@@ -335,6 +394,7 @@ dialog [role='alert'] {
     gap: 7px;
   }
   .brand-mark {
+    --depth: 8px;
     width: 34px;
   }
   nav {
