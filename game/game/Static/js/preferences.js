@@ -5,6 +5,7 @@
   const storage = 'arcadePreferences';
   const defaults = { KeyA: 'A', KeyD: 'D', KeyW: 'W', KeyS: 'S', KeyP: 'P' };
   const names = Object.keys(defaults);
+  const enableDino = document.querySelector('#enable-dino-motion');
   const music = document.querySelector('#music');
   const feedback = form.querySelector('[role=status]');
   let prefs = {
@@ -25,6 +26,7 @@
           .join('')),
     );
     document.documentElement.classList.toggle('reduce', prefs.reduce);
+    if (enableDino) enableDino.hidden = !prefs.reduce;
     music.volume = prefs.music / 100;
     if (!music.volume) music.pause();
   }
@@ -52,6 +54,14 @@
     return names.find((key) => prefs[key] === event.code.slice(3)) || '';
   };
   apply();
+  if (enableDino) {
+    enableDino.onclick = () => {
+      // Opt in just for this round, keeping the saved preference intact.
+      document.querySelector('.field').classList.add('animate-dino');
+      enableDino.hidden = true;
+      enableDino.blur();
+    };
+  }
   document.addEventListener('pointerdown', play);
   document.addEventListener('keydown', play);
   document.addEventListener('visibilitychange', () =>
@@ -77,6 +87,8 @@
     prefs.effects = Number(fields.effects.value);
     prefs.music = Number(fields.music.value);
     prefs.reduce = fields.reduce.checked;
+    if (enableDino)
+      document.querySelector('.field').classList.remove('animate-dino');
     apply();
     play();
     window.arcadeSound('bounce');

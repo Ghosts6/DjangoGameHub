@@ -51,6 +51,7 @@
   function jump() {
     if (jumpTime > 0) return;
     jumpTime = 0.84;
+    dino.classList.add('jumping');
     arcadeSound('bounce');
   }
   function step(dt) {
@@ -62,7 +63,10 @@
     }
     const speed = Math.min(710, 325 + score * 14);
     distance += speed * dt;
-    jumpTime = Math.max(0, jumpTime - dt);
+    if (jumpTime > 0) {
+      jumpTime = Math.max(0, jumpTime - dt);
+      if (!jumpTime) dino.classList.remove('jumping');
+    }
     const height = 900 * jumpTime * (0.84 - jumpTime);
     dino.style.transform = 'translateY(' + -height + 'px)';
     field.style.backgroundPosition = (-distance % 1000) + 'px 580px,0 0';

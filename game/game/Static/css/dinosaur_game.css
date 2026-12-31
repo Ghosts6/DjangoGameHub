@@ -27,10 +27,9 @@
   left: 90px;
   background: url('../img/dino/dino1.png') center/100% 100%;
   /* Keep a dark edge while the runner and sand pass through similar tones. */
-  filter:
-    drop-shadow(1px 0 0 #191833) drop-shadow(-1px 0 0 #191833)
+  filter: drop-shadow(1px 0 0 #191833) drop-shadow(-1px 0 0 #191833)
     drop-shadow(0 1px 0 #191833) drop-shadow(0 -1px 0 #191833);
-  animation: stride 0.25s infinite steps(1);
+  animation: stride 0.32s infinite steps(1);
 }
 /* Inherit the current stride frame so the lit silhouette follows every step. */
 .dino::after {
@@ -42,11 +41,16 @@
   filter: invert(1) brightness(1.4) drop-shadow(0 0 3px #79ecff);
 }
 @keyframes stride {
-  33% {
-    background-image: url('../img/dino/dino2.png');
+  0%,
+  100% {
+    background-image: url('../img/dino/dino1.png');
   }
-  66% {
+  25%,
+  75% {
     background-image: url('../img/dino/dino3.png');
+  }
+  50% {
+    background-image: url('../img/dino/dino2.png');
   }
 }
 .cactus {
@@ -70,7 +74,7 @@
     23% 58%,
     19% 39%
   );
-  animation: soar 0.48s alternate infinite;
+  animation: soar 0.26s ease-in-out alternate infinite;
 }
 .raptor:after {
   content: '';
@@ -99,15 +103,15 @@
     );
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .raptor,
-  .dino {
-    animation: none;
-  }
-}
-.reduce .raptor,
-.reduce .dino {
+/* The settings dialog defaults to the OS preference. An explicit choice
+   or the in-game opt-in can re-enable these animations. */
+.reduce .game:not(.animate-dino) :is(.dino, .raptor, .balloon),
+.dino.jumping {
   animation: none;
+}
+#enable-dino-motion {
+  margin-top: 10px;
+  font-size: 14px;
 }
 .game .sky:before {
   bottom: 64%;
@@ -126,11 +130,7 @@
   pointer-events: none;
   filter: drop-shadow(0 3px 3px #25153333);
   transform: translateX(210px);
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce) .balloon {
-    animation: drift 48s -10s linear infinite;
-  }
+  animation: drift 32s -7s linear infinite;
 }
 @keyframes drift {
   0% {

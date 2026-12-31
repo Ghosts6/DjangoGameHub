@@ -33,5 +33,8 @@
   <div class="dino"></div>
 </div>
 {% endblock %}
+{% block controls %}
+  <button id="enable-dino-motion" type="button" hidden>Enable Dino animations</button>
+{% endblock %}
 {% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to jump over cacti and low birds. High birds and balloons are safe. Speed increases every 2 seconds. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
 {% block game_script %}<script src="{% static 'js/dinosaur_game.js' %}"></script>{% endblock %}
