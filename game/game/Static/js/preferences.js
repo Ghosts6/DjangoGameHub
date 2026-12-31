@@ -1,0 +1,107 @@
+(() => {
+  const dialog = document.querySelector('#prefs');
+  const form = dialog.querySelector('form'),
+    fields = form.elements;
+  const storage = 'arcadePreferences';
+  const defaults = { KeyA: 'A', KeyD: 'D', KeyW: 'W', KeyS: 'S', KeyP: 'P' };
+  const names = Object.keys(defaults);
+  const music = document.querySelector('#music');
+  const feedback = form.querySelector('[role=status]');
+  let prefs = {
+    effects: 25,
+    music: 0,
+    reduce: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    ...defaults,
+  };
+  try {
+    Object.assign(prefs, JSON.parse(localStorage.getItem(storage)));
+  } catch {}
+  function apply() {
+    document.querySelectorAll('[data-binding]').forEach(
+      (el) =>
+        (el.textContent = el.dataset.binding
+          .split(' ')
+          .map((key) => prefs[key])
+          .join('')),
+    );
+    document.documentElement.classList.toggle('reduce', prefs.reduce);
+    music.volume = prefs.music / 100;
+    if (!music.volume) music.pause();
+  }
+  function play() {
+    if (music.volume && music.paused && !document.hidden)
+      music.play().catch(() => {});
+  }
+  window.arcadeSound = (name) => {
+    if (!prefs.effects) return;
+    const cue = document.getElementById(name);
+    cue.volume = prefs.effects / 100;
+    cue.currentTime = 0;
+    cue.play().catch(() => {});
+  };
+  window.arcadeKey = (event) => {
+    if (
+      document.querySelector('dialog[open]') ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    )
+      return '';
+    if (!event.code.startsWith('Key')) return event.code;
+    return names.find((key) => prefs[key] === event.code.slice(3)) || '';
+  };
+  apply();
+  document.addEventListener('pointerdown', play);
+  document.addEventListener('keydown', play);
+  document.addEventListener('visibilitychange', () =>
+    document.hidden ? music.pause() : play(),
+  );
+  document.querySelector('#preferences').onclick = () => {
+    document.dispatchEvent(new Event('arcade-pause'));
+    for (const key of [...names, 'music', 'effects'])
+      fields[key].value = prefs[key];
+    fields.reduce.checked = prefs.reduce;
+    feedback.textContent = '';
+    dialog.showModal();
+  };
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const bindings = names.map((key) => fields[key].value.toUpperCase());
+    if (new Set(bindings).size !== names.length) {
+      feedback.textContent = 'Choose a different letter for each action.';
+      return;
+    }
+    names.forEach((key, i) => (prefs[key] = bindings[i]));
+    prefs.effects = Number(fields.effects.value);
+    prefs.music = Number(fields.music.value);
+    prefs.reduce = fields.reduce.checked;
+    apply();
+    play();
+    window.arcadeSound('bounce');
+    try {
+      localStorage.setItem(storage, JSON.stringify(prefs));
+      dialog.close();
+    } catch {
+      feedback.textContent =
+        'Settings applied for this page only. Storage unavailable.';
+    }
+  };
+  const full = document.querySelector('#fullscreen');
+  full.hidden = !document.fullscreenEnabled;
+  full.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      feedback.textContent = 'Fullscreen unavailable in this browser.';
+    }
+  };
+  document.addEventListener(
+    'fullscreenchange',
+    () =>
+      (full.textContent = document.fullscreenElement
+        ? 'Exit fullscreen'
+        : 'Fullscreen'),
+  );
+})();

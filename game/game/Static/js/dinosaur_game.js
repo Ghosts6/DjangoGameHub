@@ -4,7 +4,10 @@ const scoreboard = document.querySelector('#score');
 let score = 0;
 
 function jump() {
-  if (playing) dino.classList.add('jump');
+  if (playing && !dino.classList.contains('jump')) {
+    arcadeSound('bounce');
+    dino.classList.add('jump');
+  }
 }
 dino.addEventListener('animationend', (event) => {
   if (event.animationName === 'jump') dino.classList.remove('jump');

@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function eatFruit(fruit) {
     const points = parseInt(fruit.getAttribute('data-points'));
+    arcadeSound('coin');
     game.score += points;
     elements.scoreDisplay.innerText = game.score;
 
@@ -282,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.addEventListener('keydown', (event) => {
-    const key = event.key.toLowerCase();
+    const key = arcadeKey(event).replace('Key','').toLowerCase();
     if (
       event.ctrlKey ||
       event.metaKey ||

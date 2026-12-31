@@ -38,6 +38,7 @@ function cellClick(row, col) {
     return;
   }
 
+  arcadeSound('bounce');
   moves.push(row * 3 + col);
   const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
   const svgSize = 80;

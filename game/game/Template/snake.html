@@ -18,5 +18,5 @@
   <button data-key="arrowright" aria-label="Move right">→</button>
 </div>
 {% endblock %}
-{% block hint %}Swipe, tap an arrow or use WASD to steer. Space pauses the game.{% endblock %}
+{% block hint %}Swipe, tap an arrow or use <span data-binding="KeyW KeyA KeyS KeyD">WASD</span> to steer. Space pauses the game.{% endblock %}
 {% block game_script %}<script src="{% static 'js/snake.js' %}"></script>{% endblock %}

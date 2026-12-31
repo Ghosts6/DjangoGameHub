@@ -11,6 +11,7 @@ let finished = false;
 
 function showResult(title, game, score) {
   if (playing) activeMs += performance.now() - since;
+  arcadeSound('coin');
   finished = true;
   playing = false;
   document.querySelector('#result').textContent = title;
@@ -57,6 +58,9 @@ function connectGame(start, action) {
   }
   new ResizeObserver(scaleField).observe(viewport);
   scaleField();
+  document.addEventListener('arcade-pause', () => {
+    if (playing) setPlaying(false);
+  });
   startButton.onclick = () => setPlaying(true);
   pauseButton.onclick = () => setPlaying(false);
   document.addEventListener('visibilitychange', () => {
@@ -70,16 +74,18 @@ function connectGame(start, action) {
     });
   }
   document.addEventListener('keydown', (event) => {
+    const code = arcadeKey(event);
     if (
       finished ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
-      (event.code !== 'KeyP' && event.target.closest('a,summary,button:not([data-key])'))
+      (code !== 'KeyP' &&
+        event.target.closest('a,summary,button:not([data-key])'))
     )
       return;
-    const jump = action && ['KeyW', 'ArrowUp', 'Space'].includes(event.code);
-    if (!jump && event.code !== 'KeyP' && event.code !== 'Space') return;
+    const jump = action && ['KeyW', 'ArrowUp', 'Space'].includes(code);
+    if (!jump && code !== 'KeyP' && code !== 'Space') return;
     event.preventDefault();
     if (event.repeat) return;
     if (jump && playing) action();

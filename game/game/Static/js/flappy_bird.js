@@ -40,6 +40,7 @@ setInterval(function () {
 
 function jump() {
   if (!playing) return;
+  arcadeSound('bounce');
   velocity = -jumpStrength;
 }
 

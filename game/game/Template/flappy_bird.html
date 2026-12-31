@@ -8,5 +8,5 @@
   <div id="block"></div><div id="hole"></div><div id="character"></div>
 </div>
 {% endblock %}
-{% block hint %}Tap the board or press Space, ↑ or W to flap. Press P to pause.{% endblock %}
+{% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to flap. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
 {% block game_script %}<script src="{% static 'js/flappy_bird.js' %}"></script>{% endblock %}

@@ -8,5 +8,5 @@
   <div class="character dino"></div><div class="character cactus"></div>
 </div>
 {% endblock %}
-{% block hint %}Tap the board or press Space, ↑ or W to jump. Press P to pause.{% endblock %}
+{% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to jump. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
 {% block game_script %}<script src="{% static 'js/dinosaur_game.js' %}"></script>{% endblock %}

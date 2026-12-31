@@ -61,13 +61,14 @@
     aim(event);
   };
   window.addEventListener('keydown', (e) => {
-    if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) {
+    if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(arcadeKey(e))) {
       e.preventDefault();
-      keys.add(e.code);
+      keys.add(arcadeKey(e));
       if (!started) setPlaying(true);
     }
   });
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (e) => keys.delete(arcadeKey(e)));
+  document.addEventListener('arcade-pause', () => keys.clear());
   window.addEventListener('blur', () => keys.clear());
 
   function strike(ball, shot = false) {

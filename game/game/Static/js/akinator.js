@@ -213,7 +213,8 @@ document.addEventListener('DOMContentLoaded', () => {
         stopStopwatch();
         guessArea.style.display = 'none';
         akinatorQuestion.textContent = 'Guessed correctly! ' + gameState.lastGuess + ' ' + (data.rewards || []).join(' · ');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        arcadeSound('coin');
+        if (!document.documentElement.classList.contains('reduce') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
           celebrateVictory(gameState.lastGuess);
       } else {
         if (answer === 'start_game') startStopwatch();
