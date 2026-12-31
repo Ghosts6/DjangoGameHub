@@ -1,7 +1,7 @@
 ![baner](https://github.com/Ghosts6/Local-website/blob/main/img/Baner.png)
 # 🌐DjangoGameHub :
 
-This is the source code for a web platform hosting a collection of classic and AI-powered games. Built with Django and PostgreSQL for robust backend performance, and a dynamic frontend using HTML, CSS, and JavaScript. Players can enjoy classic arcade games like Snake, Flappy Bird, Tic-Tac-Toe, and Chrome's Dinosaur Game, compete on leaderboards, and challenge an AI in the new Akinator game.
+This is the source code for a web platform hosting a collection of classic and AI-powered games. The site uses Django and SQLite with HTML, CSS and JavaScript. Players can enjoy classic arcade games like Snake, Flappy Bird, Tic-Tac-Toe, and Chrome's Dinosaur Game, compete on leaderboards, and challenge an AI in the new Akinator game.
 
 ## 🎮 Games Included:
 *   **Snake Game:** Navigate the snake, eat food, and grow without hitting walls or yourself. Compete for high scores.
@@ -19,10 +19,10 @@ This is the source code for a web platform hosting a collection of classic and A
 
 ## 🚀 Technologies Used:
 
-Backend: Python, Django, PostgreSQL, OpenAI API
+Backend: Python, Django, SQLite, OpenAI API
 Frontend: HTML, CSS, JavaScript, Particles.js
 
-![Django](https://img.shields.io/badge/django-%23092E20.svg?style=plastic&logo=django&logoColor=white) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=plastic&logo=html5&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=plastic&logo=javascript&logoColor=%23F7DF1E) ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=plastic&logo=css3&logoColor=white) ![Python](https://img.shields.io/badge/python-3670A0?style=plastic&logo=python&logoColor=ffdd54) ![PostgreSQL](https://img.shields.io/badge/postgresql-336791?style=plastic&logo=postgresql&logoColor=white) ![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=plastic&logo=openai&logoColor=white)
+![Django](https://img.shields.io/badge/django-%23092E20.svg?style=plastic&logo=django&logoColor=white) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=plastic&logo=html5&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=plastic&logo=javascript&logoColor=%23F7DF1E) ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=plastic&logo=css3&logoColor=white) ![Python](https://img.shields.io/badge/python-3670A0?style=plastic&logo=python&logoColor=ffdd54) ![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=plastic&logo=openai&logoColor=white)
 
 ## ⚙️ Setup and Installation:
 
@@ -36,14 +36,24 @@ Frontend: HTML, CSS, JavaScript, Particles.js
     python -m venv venv
     source venv/bin/activate
     ```
-3.  **Install dependencies:**
+3.  **Install dependencies**
+
+    The current requirements include Python LDAP bindings. On Debian or Ubuntu, install the Python development headers, a C compiler, `libldap2-dev`, `libsasl2-dev` and `libssl-dev` first.
+
     ```bash
-    pip install -r requirements.txt
+    python -m pip install -r requirements.txt
     ```
-4.  **Set up environment variables:**
-    *   Create a `.env` file in the `game/game/` directory.
-    *   Add your PostgreSQL database configuration.
-    *   Add your OpenAI API key: `OPENAI_API_KEY='your_openai_api_key_here'`
+4.  **Configure local settings**
+
+    Copy `.env.example` to `.env` in the repository root for a new checkout. Keep any existing local settings.
+
+    - Generate a fresh `SECRET_KEY` using the command in the template.
+    - Set `ALLOWED_HOSTS` to the local address you open in your browser, without its port.
+    - Set `DEBUG=True` for local development so Django serves the game assets.
+    - Leave `OPENAI_API_KEY` blank unless you want to play Akinator. API requests may incur charges.
+
+    Django creates the SQLite database during migration.
+
 5.  **Run database migrations:**
     ```bash
     python game/manage.py migrate
