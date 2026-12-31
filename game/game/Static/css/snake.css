@@ -1,12 +1,12 @@
 .play {
-  --width: min(610px, 75svh);
+  --width: min(900px, 98svh);
 }
 .viewport {
   touch-action: none;
 }
 .game-container {
-  width: 500px;
-  height: 380px;
+  width: 600px;
+  height: 400px;
   background-color: #103638;
   background-image:
     radial-gradient(ellipse at center, transparent 42%, #031e25aa),
@@ -119,4 +119,26 @@
 }
 #start {
   top: 72%;
+}
+
+/* Keep the larger board and direction buttons together on laptop screens. */
+@media (min-width: 761px) {
+  html:not(.game-focus) .play {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
+    align-items: center;
+  }
+  html:not(.game-focus) .game-tools {
+    grid-area: 1/2;
+  }
+  html:not(.game-focus) .hud {
+    grid-area: 1/1;
+  }
+  html:not(.game-focus) .play > :is(.viewport, .directions, .hint, .record) {
+    grid-column: 1/-1;
+  }
+  html:not(.game-focus) .play {
+    --width: min(900px, max(540px, (100svh - 276px) * 1.5));
+  }
 }

@@ -45,7 +45,6 @@ document.addEventListener('DOMContentLoaded', function () {
     nextDirection: { x: 0, y: 0 },
     gridSize: 20,
     snakeSize: 5,
-    gameInterval: null,
     speed: 150,
     score: 0,
   };
@@ -65,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Grow snake - add segment at tail position
     const tail = snakeSegments[snakeSegments.length - 1];
-    const newSegment = createSnakeSegment(tail.left, tail.top);
+    const newSegment = createSnakeSegment();
     snakeSegments.push({
       element: newSegment,
       left: tail.left,
@@ -93,22 +92,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function orientSnake() {
+  // Draw between grid positions without changing collision or fruit timing.
+  function drawSnake(progress) {
     snakeSegments.forEach(({ element, left, top }, i) => {
-      const next = snakeSegments[i - 1];
-      const angle = next
-        ? Math.atan2(next.top - top, next.left - left)
-        : Math.atan2(game.direction.y, game.direction.x);
-      element.style.transform = 'rotate(' + angle + 'rad)';
+      const leader = snakeSegments[i - 1];
+      const dx = leader ? leader.left - left : game.direction.x;
+      const dy = leader ? leader.top - top : game.direction.y;
+      const x = left + dx * progress;
+      const y = top + dy * progress;
+      element.style.transform = `translate3d(${x}px,${y}px,0) rotate(${Math.atan2(dy, dx)}rad)`;
     });
   }
 
-  function createSnakeSegment(left, top) {
+  function createSnakeSegment() {
     const segment = document.createElement('div');
     segment.className = 'snake-segment';
     segment.style.position = 'absolute';
-    segment.style.left = `${left}px`;
-    segment.style.top = `${top}px`;
+    segment.style.left = segment.style.top = '0';
     return segment;
   }
 
@@ -125,16 +125,13 @@ document.addEventListener('DOMContentLoaded', function () {
       game.gridSize;
 
     // Create head
-    const head = createSnakeSegment(initialX, initialY);
+    const head = createSnakeSegment();
     snakeSegments.push({ element: head, left: initialX, top: initialY });
     elements.snakeContainer.appendChild(head);
 
     // Create body
     for (let i = 1; i < game.snakeSize; i++) {
-      const bodySegment = createSnakeSegment(
-        initialX - i * (startLeft ? -game.gridSize : game.gridSize),
-        initialY,
-      );
+      const bodySegment = createSnakeSegment();
       snakeSegments.push({
         element: bodySegment,
         left: initialX - i * (startLeft ? -game.gridSize : game.gridSize),
@@ -148,8 +145,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!playing || !game.isRunning) return;
 
     tickBananas();
-    // Update current direction from next direction
-    game.direction = { ...game.nextDirection };
 
     // Move body segments
     for (let i = snakeSegments.length - 1; i > 0; i--) {
@@ -161,13 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
     snakeSegments[0].left += game.direction.x;
     snakeSegments[0].top += game.direction.y;
 
-    // Update visual positions
-    snakeSegments.forEach((segment) => {
-      segment.element.style.left = `${segment.left}px`;
-      segment.element.style.top = `${segment.top}px`;
-    });
-
-    orientSnake();
+    game.direction = game.nextDirection;
 
     // Check collisions
     if (checkCollisionWithBorders() || checkCollisionWithItself()) {
@@ -193,9 +182,21 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function moveSnake() {
-    if (!playing || !game.isRunning) return;
-    updateSnake();
+  let previousFrame;
+  let elapsed = 0;
+  function frame(now) {
+    if (playing) {
+      if (previousFrame === undefined && elapsed === 0)
+        game.direction = game.nextDirection;
+      elapsed += Math.min(100, now - (previousFrame ?? now));
+      if (elapsed >= game.speed) {
+        elapsed -= game.speed;
+        updateSnake();
+      }
+      if (!game.isOver) drawSnake(elapsed / game.speed);
+    }
+    previousFrame = playing ? now : undefined;
+    if (!game.isOver) requestAnimationFrame(frame);
   }
 
   function checkCollisionWithBorders() {
@@ -226,7 +227,6 @@ document.addEventListener('DOMContentLoaded', function () {
   function endGame() {
     if (!game.isRunning || game.isOver) return;
 
-    clearInterval(game.gameInterval);
     game.isRunning = false;
     game.isOver = true;
 
@@ -277,10 +277,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   let startLeft = false;
   function startGame() {
-    if (game.gameInterval) {
-      clearInterval(game.gameInterval);
-    }
-
     // Reset game state
     game.isRunning = true;
     game.isOver = false;
@@ -293,10 +289,10 @@ document.addEventListener('DOMContentLoaded', function () {
     elements.scoreDisplay.innerText = '0';
     createSnake();
 
-    orientSnake();
+    drawSnake(0);
 
     // Start game loop
-    game.gameInterval = setInterval(moveSnake, game.speed);
+    requestAnimationFrame(frame);
 
     // Reset and show fruits
     fruits.forEach((fruit) => {
@@ -352,6 +348,7 @@ document.addEventListener('DOMContentLoaded', function () {
     origin = null;
   });
   createSnake();
+  drawSnake(0);
   fruits.forEach(setRandomPosition);
   connectGame(startGame);
 });
