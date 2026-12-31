@@ -20,6 +20,24 @@
     score = 0,
     combo = 1,
     paddle = 320;
+  const stages = [
+    ['Skyline', (r, c) => r < 4 || (r === 4 && c % 2 === 0)],
+    ['Diamond', (r, c) => Math.abs(c - 4) + Math.abs(r - 3) <= 4],
+    [
+      'Twin peaks',
+      (r, c) => Math.abs(c - 2) <= r / 2 || Math.abs(c - 6) <= r / 2,
+    ],
+    ['Circuit', (r, c) => r % 2 === 0 || c === (r % 4 === 1 ? 8 : 0)],
+    [
+      'Fortress',
+      (r, c) => r < 2 || c < 2 || c > 6 || (r >= 3 && r < 6 && c === 4),
+    ],
+    ['Eclipse', (r, c) => Math.abs(c - 4) + Math.abs(r - 3) >= 3],
+  ];
+  const stage = () => stages[(level - 1) % stages.length];
+  const items = 'BWSML';
+  let shield = false,
+    breaker = 0;
   let wide = 0,
     laser = 0,
     cooldown = 0,
@@ -37,21 +55,26 @@
     drops = [];
     shots = [];
     combo = 1;
-    wide = laser = cooldown = 0;
+    wide = laser = cooldown = breaker = 0;
+    shield = false;
   }
   function build() {
     bricks = [];
-    for (let row = 0; row < Math.min(7, 4 + level); row++) {
+    for (let row = 0; row < 7; row++) {
       for (let col = 0; col < 9; col++) {
-        if (level % 3 === 2 && (row + col) % 5 === 0) continue;
-        if (level % 3 === 0 && Math.abs(col - 4) > row + 1) continue;
-        bricks.push({ x: 17 + col * 68, y: 32 + row * 30, color: colors[row] });
+        if (!stage()[1](row, col)) continue;
+        bricks.push({
+          x: 17 + col * 68,
+          y: 32 + row * 30,
+          color: colors[(row + level - 1) % colors.length],
+          armored: level >= 3 && (row + col + level) % 4 === 0,
+        });
       }
     }
     launch();
   }
   function aim(event) {
-    if (!playing) return;
+    if (!playing || keys.size) return;
     const rect = canvas.getBoundingClientRect();
     paddle = ((event.clientX - rect.left) * 640) / rect.width;
   }
@@ -80,8 +103,8 @@
         ball.y < b.y + 23 + radius,
     );
     if (i < 0) return false;
-    const [brick] = bricks.splice(i, 1);
-    if (!shot) {
+    const brick = bricks[i];
+    if (!shot && breaker <= 0) {
       if (
         Math.abs(ball.x - brick.x - 31) - 31 >
         Math.abs(ball.y - brick.y - 11.5) - 11.5
@@ -89,6 +112,12 @@
         ball.dx *= -1;
       else ball.dy *= -1;
     }
+    if (brick.armored && breaker <= 0) {
+      brick.armored = false;
+      window.arcadeSound('bounce');
+      return true;
+    }
+    bricks.splice(i, 1);
     score += combo * 10;
     points.textContent = score;
     combo = Math.min(5, combo + 1);
@@ -96,12 +125,13 @@
       drops.push({
         x: brick.x + 31,
         y: brick.y,
-        type: 'MLW'[(hits / 4 - 1) % 3],
+        type: items[(hits / 4 - 1) % items.length],
       });
     window.arcadeSound?.('coin');
     return true;
   }
   function step(dt) {
+    breaker -= dt;
     wide -= dt;
     laser -= dt;
     cooldown -= dt;
@@ -138,6 +168,11 @@
         combo = 1;
         window.arcadeSound?.('bounce');
       }
+      if (shield && b.dy > 0 && b.y >= 521) {
+        b.dy = -b.dy;
+        shield = false;
+        window.arcadeSound('bounce');
+      }
       strike(b);
     }
     balls = balls.filter((b) => b.y < 550);
@@ -145,10 +180,13 @@
       d.y += dt * 165;
       if (d.y < floor - 12) return true;
       if (Math.abs(d.x - paddle) <= half() + 10) {
+        window.arcadeSound('coin');
+        if (d.type === 'B') breaker = 6;
+        if (d.type === 'S') shield = true;
         if (d.type === 'W') wide = 10;
         if (d.type === 'L') laser = 7;
         if (d.type === 'M' && balls.length < 5)
-          for (const sign of [-1, 1])
+          for (const sign of [-1, 1].slice(0, 5 - balls.length))
             balls.push({
               x: paddle,
               y: floor - 15,
@@ -180,6 +218,10 @@
       box(b.x, b.y, 62, 23, b.color);
       box(b.x, b.y, 62, 4, '#ffffff88');
       box(b.x, b.y + 19, 62, 4, '#0004');
+      if (b.armored) {
+        box(b.x + 4, b.y + 5, 54, 13, '#212239');
+        box(b.x + 9, b.y + 10, 44, 3, b.color);
+      }
     }
     box(
       paddle - half(),
@@ -198,7 +240,8 @@
     }
     ctx.shadowColor = '#33ccff';
     ctx.shadowBlur = 15;
-    ctx.fillStyle = 'white';
+    if (shield) box(0, 532, 640, 4, '#7cffbc');
+    ctx.fillStyle = breaker > 0 ? '#ffac45' : 'white';
     for (const b of balls) {
       ctx.beginPath();
       ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
@@ -209,10 +252,14 @@
       'Level ' +
       level +
       ' · ' +
+      stage()[0] +
+      ' · ' +
       lives +
-      ' lives · ×' +
+      (lives === 1 ? ' life · ×' : ' lives · ×') +
       combo +
-      (laser > 0 ? ' · Laser' : '') +
+      (breaker > 0 ? ' · Break ' + Math.ceil(breaker) + 's' : '') +
+      (shield ? ' · Shield' : '') +
+      (laser > 0 ? ' · Laser ' + Math.ceil(laser) + 's' : '') +
       (wide > 0 ? ' · Wide' : '');
     if (status.textContent !== text) status.textContent = text;
   }
@@ -231,7 +278,17 @@
     last = now;
     if (!finished) requestAnimationFrame(frame);
   }
+  const guide = document.querySelector('#breaker-guide');
+  document.querySelector('#show-guide').onclick = () => {
+    document.dispatchEvent(new Event('arcade-pause'));
+    guide.showModal();
+  };
+  guide.addEventListener('close', () => {
+    if (guide.returnValue === 'play') setPlaying(true);
+    guide.returnValue = '';
+  });
   build();
   draw();
+  guide.showModal();
   connectGame(() => requestAnimationFrame(frame));
 })();
