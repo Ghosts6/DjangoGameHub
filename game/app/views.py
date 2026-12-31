@@ -13,6 +13,7 @@ from django.db.models import F, Window
 from django.db.models.functions import RowNumber
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -39,6 +40,7 @@ def register(request):
         for errors in form.errors.values():
             for error in errors:
                 messages.error(request, error)
+        return redirect(reverse("home") + "#register")
     return redirect("home")
 
 
@@ -56,6 +58,7 @@ def user_login(request):
         messages.success(request, f"Welcome back, {user.username}!")
     else:
         messages.error(request, "Invalid username or password.")
+        return redirect(reverse("home") + "#login")
     return redirect("home")
 
 

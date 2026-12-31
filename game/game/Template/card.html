@@ -1,0 +1,4 @@
+<button class="card" name="selected_game" value="{{ game }}" {% if game == 'akinator' and not user.is_authenticated %}data-open="auth"{% endif %}>
+  <span class="art {{ game }}"></span>
+  <span class="caption"><span>{{ name }}<small>{{ genre }}{% if game == 'akinator' and not user.is_authenticated %} · Sign in{% endif %}</small></span><svg><use href="#arrow"/></svg></span>
+</button>
