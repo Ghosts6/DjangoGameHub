@@ -71,6 +71,7 @@ def user_logout(request):
 
 
 GAMES = {
+    "neon": "neon",
     "snake": "Snake_Game",
     "tic_tac": "Tic_Tac_Toe",
     "flappy_bird": "Flappy_Bird",
@@ -106,6 +107,7 @@ def home(request):
 
 
 SCORED_GAMES = {
+    "neon": "neon",
     "snake": "snake",
     "flappy_bird": "flappy_bird",
     "dinosaur": "dinosaur_game",
@@ -276,6 +278,8 @@ def save_score(request):
     elapsed = max(0, time.time() - started) + 1
     if game == "tic_tac":
         valid = score == 0 and completed_board(data.get("moves"))
+    elif game == "neon":
+        valid = score % 10 == 0 and score <= elapsed * 500
     elif game == "snake":
         valid = score % 5 == 0 and score <= elapsed * 70
     else:
@@ -320,6 +324,7 @@ def top_scores(request):
         request,
         "top_scores.html",
         {
+            "neon_top_scores": leaders("neon"),
             "snake_top_scores": leaders("snake"),
             "flappy_top_scores": leaders("flappy_bird"),
             "dinosaur_top_scores": leaders("dinosaur"),

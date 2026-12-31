@@ -18,6 +18,7 @@
     <label class="search"><svg><use href="#search"/></svg><input type="search" aria-label="Search games" placeholder="Search games" autocomplete="off"></label>
   </div>
   <div class="cards">
+    {% include 'card.html' with game='neon' name='Neon Breaker' genre='Brick breaker' %}
     {% include 'card.html' with game='snake' name='Snake' genre='Arcade' %}
     {% include 'card.html' with game='flappy_bird' name='Flappy Bird' genre='Arcade' %}
     {% include 'card.html' with game='tic_tac' name='Tic-Tac-Toe' genre='2 players' %}

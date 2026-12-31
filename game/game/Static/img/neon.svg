@@ -1,0 +1,15 @@
+<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100934"/><stop offset=".6" stop-color="#62148b"/><stop offset="1" stop-color="#06072a"/></linearGradient>
+<pattern id="row" width="68" height="30" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h68v30H0z" opacity=".14"/><path fill="#1a103e" d="M0 0h68v5H0zM0 0h6v30H0z"/><path fill="#fff" d="M6 5h62v4H6z" opacity=".65"/><path fill="#1a103e" d="M6 26h62v4H6z" opacity=".35"/></pattern>
+<filter id="shine" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h480v300H0z"/>
+<path fill="none" stroke="#c262fc" stroke-width="2" opacity=".5" d="M0 212h480M0 224h480M0 246h480M0 280h480M240 205 10 300M240 205l-110 95M240 205v95m0-95 110 95M240 205l230 95M240 205l-240 36m240-36 240 36"/>
+<g transform="translate(1 0)"><path fill="#ff446e" d="M0 0h476v60H0z"/><path fill="#ff9751" d="M0 60h476v30H0z"/><path fill="#f454dd" d="M0 90h204v30H0zm340 0h136v30H340z"/><path fill="#29cdff" d="M0 120h136v30H0zm408 0h68v30h-68z"/><path fill="url(#row)" d="M0 0h476v90H340v30h68v30h68V90H204v30h-68v30H0z"/></g>
+<path d="M130 275 310 113" stroke="#f634fb" stroke-width="17" filter="url(#shine)"/>
+<path d="M130 275 310 113 232 201" fill="#fc9efa"/>
+<g fill="#66ffff" filter="url(#shine)"><circle cx="310" cy="113" r="28"/><rect x="116" y="250" width="223" height="25"/></g>
+<circle cx="310" cy="113" r="17" fill="white"/><path fill="#fff37e" d="m263 75 14 24-23-13zm75 66 32 8-24 9zm-80-13 16-5-22 21zM313 45l6 30-11-9z"/>
+<rect x="114" y="246" width="225" height="23" rx="10" fill="#28dcec" stroke="white" stroke-width="5"/>
+</svg>

@@ -6,6 +6,7 @@
 <h1>Leaderboard</h1>
 <p class="intro">Top five players in each game, ranked by personal best.</p>
 <div class="ranks">
+  {% include 'ranking.html' with name='Neon Breaker' game='neon' rows=neon_top_scores %}
   {% include 'ranking.html' with name='Snake' game='snake' rows=snake_top_scores %}
   {% include 'ranking.html' with name='Flappy Bird' game='flappy_bird' rows=flappy_top_scores %}
   {% include 'ranking.html' with name='Dino Run' game='dinosaur' rows=dinosaur_top_scores %}

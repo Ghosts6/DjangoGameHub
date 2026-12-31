@@ -4,7 +4,7 @@
 }
 .ranks {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 .rank {
@@ -94,3 +94,4 @@ li[aria-current] .who:after {
     margin: auto;
   }
 }
+.rank h2.neon:before{background:url('../img/neon.svg') center 45%/cover}

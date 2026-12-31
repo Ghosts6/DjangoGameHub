@@ -4,6 +4,7 @@ from django.db.models import Max
 from .models import Award, GameScore
 
 TITLES = {
+    "neon": "Neon Breaker",
     "snake": "Snake",
     "dinosaur": "Dino Run",
     "flappy_bird": "Flappy Bird",

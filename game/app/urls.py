@@ -9,6 +9,7 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("login/", views.user_login, name="login"),
     path("logout/", views.user_logout, name="logout"),
+    path("neon/", views.play, {"game": "neon"}, name="neon"),
     path("snake/", views.play, {"game": "snake"}, name="Snake_Game"),
     path("tic_tac_toe/", views.play, {"game": "tic_tac"}, name="Tic_Tac_Toe"),
     path("flappy_bird/", views.play, {"game": "flappy_bird"}, name="Flappy_Bird"),

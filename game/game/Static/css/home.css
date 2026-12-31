@@ -89,7 +89,7 @@ input::placeholder {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 .card {
@@ -256,3 +256,5 @@ input::placeholder {
     transform: none;
   }
 }
+.art.neon:not(.snake):before{inset:0;background:url('../img/neon.svg') center/cover}
+@media(min-width:1001px){.art{aspect-ratio:1.85}.art:not(.snake):before{inset:-42% 0}}

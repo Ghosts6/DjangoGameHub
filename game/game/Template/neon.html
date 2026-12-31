@@ -1,0 +1,9 @@
+{% extends 'play.html' %}
+{% load static %}
+{% block title %}Neon Breaker{% endblock %}
+{% block heading %}Neon Breaker{% endblock %}
+{% block game_style %}<link rel="stylesheet" href="{% static 'css/neon.css' %}">{% endblock %}
+{% block board %}<canvas class="field" width="640" height="540" aria-label="Neon Breaker board" aria-describedby="instructions">Use left and right to bounce the ball into bricks.</canvas>{% endblock %}
+{% block controls %}<p id="status" role="status">Level 1 · 3 lives · ×1</p>{% endblock %}
+{% block hint %}Drag, move your mouse or use ← and →. Chain hits for combos. Catch M for multiball, L for lasers and W for a wider paddle.{% endblock %}
+{% block game_script %}<script src="{% static 'js/neon.js' %}"></script>{% endblock %}

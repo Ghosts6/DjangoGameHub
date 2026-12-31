@@ -187,7 +187,7 @@ class HubTests(TestCase):
 
     def test_arcade_navigation(self):
         page = self.client.get("/")
-        self.assertContains(page, 'class="card"', count=5)
+        self.assertContains(page, 'class="card"', count=6)
         self.assertContains(page, 'id="auth"')
         self.assertContains(page, 'aria-label="Search games"')
         self.assertContains(
@@ -233,3 +233,11 @@ class HubTests(TestCase):
         self.assertContains(self.client.get("/profile/"), "525 XP")
         self.client.post("/profile/", {"avatar": "nova"})
         self.assertContains(self.client.get("/profile/"), "portrait nova")
+
+    def test_neon_scoring(self):
+        response = self.client.post("/", {"selected_game": "neon"}, follow=True)
+        self.assertContains(response, "<canvas")
+        token = response.context["round_token"]
+        self.assertEqual(self.submit(token, 11, "neon").status_code, 400)
+        self.assertEqual(self.submit(token, 20, "neon").status_code, 200)
+        self.assertContains(self.client.get("/top_scores/"), "<strong>20</strong>")
