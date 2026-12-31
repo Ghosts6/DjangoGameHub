@@ -16,6 +16,7 @@ async function saveScore(game, score, restart, moves) {
         const data = await response.json();
         if (!response.ok || !data.round) throw new Error();
         document.body.dataset.round = data.round;
+        document.querySelector('#rewards').textContent = data.rewards.join(' · ');
         const leader = document.querySelector('[data-best]');
         if (leader && score > Number(leader.dataset.best)) {
             leader.dataset.best = score;

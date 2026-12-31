@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (data.success) {
         stopStopwatch();
         guessArea.style.display = 'none';
-        akinatorQuestion.textContent = 'Guessed correctly! ' + gameState.lastGuess;
+        akinatorQuestion.textContent = 'Guessed correctly! ' + gameState.lastGuess + ' ' + (data.rewards || []).join(' · ');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
           celebrateVictory(gameState.lastGuess);
       } else {

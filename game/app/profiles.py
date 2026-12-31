@@ -4,19 +4,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .models import GameScore, Profile
-
-TITLES = {
-    "snake": "Snake",
-    "dinosaur": "Dino Run",
-    "flappy_bird": "Flappy Bird",
-    "tic_tac": "Tic-Tac-Toe",
-    "akinator": "Akinator",
-}
-CASUAL = {"tic_tac", "akinator"}
+from .progress import CASUAL, TITLES, summary
 
 
 def available(user):
-    return ["sprout", "wave", "ember"]
+    owned = set(user.award_set.values_list("code", flat=True))
+    return ["sprout", "wave", "ember"] + [
+        name for key, name in [("first", "star"), ("champion", "nova")] if key in owned
+    ]
 
 
 def dashboard(request, profile, owner):
@@ -36,6 +31,7 @@ def dashboard(request, profile, owner):
         request,
         "profile.html",
         {
+            **summary(profile.user),
             "player": profile,
             "owner": owner,
             "avatars": available(profile.user),

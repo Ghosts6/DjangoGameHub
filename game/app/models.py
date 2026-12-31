@@ -41,3 +41,15 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     public = models.BooleanField(default=False)
     avatar = models.CharField(max_length=20, default="sprout")
+
+
+class Award(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    code = models.CharField(max_length=40)
+    xp = models.PositiveIntegerField()
+    earned = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "code"], name="award_once")
+        ]

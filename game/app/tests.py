@@ -86,7 +86,7 @@ class HubTests(TestCase):
             self.assertEqual(self.answer("guess_yes").status_code, 400)
             self.assertEqual(self.answer("yes").json(), {"guess": "Someone"})
             self.assertEqual(len(ask.call_args.args[0]), 3)
-            self.assertEqual(self.answer("guess_yes").json(), {"success": True})
+            self.assertTrue(self.answer("guess_yes").json()["success"])
             self.assertEqual(self.answer("start_game").status_code, 429)
             self.assertEqual(ask.call_count, 2)
 
@@ -219,3 +219,17 @@ class HubTests(TestCase):
         self.assertContains(Client().get(url), "portrait wave")
         self.client.post("/profile/", {"avatar": "ember"})
         self.assertEqual(Client().get(url).status_code, 404)
+
+    def test_badges_only_once(self):
+        user = User.objects.create_user(self.name)
+        self.client.force_login(user)
+        self.client.post("/profile/", {"avatar": "nova"})
+        self.assertContains(self.client.get("/profile/"), "portrait sprout")
+        token = self.start_round()
+        data = self.submit(token, 5).json()
+        self.assertEqual(len(data["rewards"]), 2)
+        self.assertEqual(self.submit(token, 5).status_code, 409)
+        self.assertFalse(self.submit(data["round"], 10).json()["rewards"])
+        self.assertContains(self.client.get("/profile/"), "525 XP")
+        self.client.post("/profile/", {"avatar": "nova"})
+        self.assertContains(self.client.get("/profile/"), "portrait nova")

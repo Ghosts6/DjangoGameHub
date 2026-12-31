@@ -23,6 +23,7 @@ from . import akinator as ai
 from .form import UserForm
 from .limits import limited
 from .models import GameScore, Guest
+from .progress import record
 
 
 @sensitive_post_parameters("password1", "password2")
@@ -186,8 +187,9 @@ def akinator(request):
         request.session.pop("ai_history", None)
         request.session.pop("ai_guess", None)
         match = request.session.pop("ai_match", None)
+        rewards = []
         if match:
-            GameScore.objects.get_or_create(
+            _, rewards = record(
                 round_id=match[0],
                 defaults={
                     "game": "akinator",
@@ -197,7 +199,7 @@ def akinator(request):
                     "seconds": max(0, int(time.time() - match[1])),
                 },
             )
-        return JsonResponse({"success": True})
+        return JsonResponse({"success": True, "rewards": rewards})
     elif answer in ai.ANSWERS and (answer == "guess_no") == request.session.get(
         "ai_guess"
     ):
@@ -283,7 +285,7 @@ def save_score(request):
     seconds = data.get("seconds", 0)
     if type(seconds) is not int or seconds < 0:
         return JsonResponse({"error": "Invalid duration."}, status=400)
-    _, created = GameScore.objects.get_or_create(
+    created, rewards = record(
         round_id=round_id,
         defaults={
             **owner,
@@ -295,7 +297,7 @@ def save_score(request):
     )
     if not created:
         return JsonResponse({"error": "Round already saved."}, status=409)
-    return JsonResponse({"round": new_round(game, owner)})
+    return JsonResponse({"round": new_round(game, owner), "rewards": rewards})
 
 
 def leaders(game):

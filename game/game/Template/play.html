@@ -33,6 +33,7 @@
 <dialog class="game-over-popup" aria-labelledby="result">
   <h2 id="result">Game over</h2>
   {% if round_token %}<p>Final score <strong id="final-score"></strong></p>{% endif %}
+  <p id="rewards" role="status"></p>
   <button id="replay" class="primary">Play again</button>
   <a href="{% url 'home' %}" class="btn">Arcade</a>
   <a href="{% url 'top_scores' %}" class="btn">Leaderboard</a>

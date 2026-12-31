@@ -24,6 +24,7 @@
 {% if player.public %}<a class="share" href="{% url 'player' player.user_id %}">View public profile ↗</a>{% endif %}
 {% endif %}
 <div class="numbers">
+  <div>Level {{ level }}<strong>{{ xp }} XP</strong><progress value="{{ level_xp }}" max="250" aria-label="Progress to next level"></progress> {{ level_xp }} / 250 XP</div>
   <div>Completed rounds<strong>{{ rounds }}</strong></div>
   <div>Recorded playtime<strong>{{ duration }}</strong></div>
 </div>
@@ -35,4 +36,10 @@
 {% for name,date,score in recent %}<div class="stat">{{ name }} <small>{{ date|date:"M j, H:i" }} UTC</small><b>{{ score }}</b></div>{% empty %}<p>Your next completed round will appear here.</p>{% endfor %}
 </section>
 </div>
+<h2>Achievements</h2>
+<div class="badges">{% for name,goal,value,target,points,earned in badges %}
+  <article class="{% if earned %}unlocked{% endif %}"><h3>{% if earned %}★ {% endif %}{{ name }}</h3><p>{{ goal }}</p>
+    <progress value="{{ value }}" max="{{ target }}" aria-label="{{ name }}"></progress>
+    {% if earned %}Earned{% else %}{{ value }} / {{ target }}{% endif %} · {{ points }} XP</article>
+{% endfor %}</div>
 {% endblock %}
