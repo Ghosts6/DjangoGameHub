@@ -14,6 +14,7 @@ from django.db.models.functions import RowNumber
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import akinator as ai
@@ -22,6 +23,7 @@ from .limits import limited
 from .models import GameScore, Guest
 
 
+@sensitive_post_parameters("password1", "password2")
 @require_http_methods(["GET", "POST"])
 def register(request):
     if request.method == "GET":
@@ -40,6 +42,7 @@ def register(request):
     return redirect("home")
 
 
+@sensitive_post_parameters("password")
 @require_http_methods(["GET", "POST"])
 def user_login(request):
     if request.method == "GET":
@@ -171,11 +174,10 @@ def akinator(request):
     history = request.session.get("ai_history", [])
     if answer == "start_game":
         history = [{"role": "user", "content": "Start the game."}]
-    elif not history or not request.session.get("ai_active"):
+    elif not history:
         return JsonResponse({"error": "Start a new game."}, status=400)
     elif request.session.get("ai_guess") and answer == "guess_yes":
         request.session.pop("ai_history", None)
-        request.session.pop("ai_active", None)
         request.session.pop("ai_guess", None)
         return JsonResponse({"success": True})
     elif answer in ai.ANSWERS and (answer == "guess_no") == request.session.get(
@@ -204,7 +206,6 @@ def akinator(request):
     if not text:
         return JsonResponse({"error": "No response. Please retry."}, status=502)
     request.session["ai_history"] = [*history, {"role": "assistant", "content": reply}]
-    request.session["ai_active"] = True
     request.session["ai_guess"] = is_guess
     return JsonResponse({"guess" if is_guess else "question": text})
 

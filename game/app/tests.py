@@ -142,3 +142,45 @@ class HubTests(TestCase):
         self.assertEqual(
             Client(enforce_csrf_checks=True).post("/save_score/").status_code, 403
         )
+
+    def test_ai_rejected_guess_and_turn_limit(self):
+        self.client.force_login(User.objects.create_user(self.name))
+        with (
+            self.settings(
+                OPENAI_API_KEY=secrets.token_hex(),
+                OPENAI_MODEL="mock",
+                AI_DAILY_LIMIT=5,
+            ),
+            patch(
+                "app.akinator.next_question",
+                side_effect=["GUESS: Someone", "Is the character real?"],
+            ) as ask,
+            patch("app.akinator.MAX_TURNS", 2),
+        ):
+            self.assertIn("guess", self.answer("start_game").json())
+            self.assertEqual(self.answer("no").status_code, 400)
+            self.assertIn("question", self.answer("guess_no").json())
+            self.assertEqual(self.answer("yes").status_code, 400)
+            self.assertEqual(ask.call_count, 2)
+
+    def test_guest_cannot_use_another_guests_round(self):
+        token = self.start_round()
+        self.client.post("/logout/")
+        self.start_round()
+        self.assertEqual(self.submit(token, 0).status_code, 403)
+
+    def test_ai_and_score_request_limits(self):
+        self.assertEqual(self.client.get("/akinator/").status_code, 302)
+        self.client.force_login(User.objects.create_user(self.name))
+        with (
+            self.settings(
+                AI_DAILY_LIMIT=1,
+                OPENAI_MODEL="mock",
+                OPENAI_API_KEY=secrets.token_hex(),
+            ),
+            patch("app.views.limited", return_value=True),
+            patch("app.akinator.next_question") as ask,
+        ):
+            self.assertEqual(self.answer("start_game").status_code, 429)
+            self.assertEqual(self.submit("", 0).status_code, 429)
+            ask.assert_not_called()
