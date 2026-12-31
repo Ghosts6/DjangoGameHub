@@ -446,3 +446,47 @@ h1 {
     display: none;
   }
 }
+#header-tip {
+  position: fixed;
+  z-index: 12;
+  max-width: calc(100vw - 12px);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: #292d3b;
+  border: 1px solid #505465;
+  border-radius: 9px;
+  padding: 7px 12px;
+  box-shadow: 0 6px 20px #0005;
+}
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 14px;
+}
+footer .wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  padding: 18px 0;
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
+footer a:hover {
+  text-decoration: underline;
+}
+.game-focus footer {
+  display: none;
+}
+@media (max-width: 600px) {
+  footer .wrap {
+    flex-direction: column;
+    gap: 0;
+  }
+}

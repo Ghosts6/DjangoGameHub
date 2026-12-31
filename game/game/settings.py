@@ -56,6 +56,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
+                'app.context.credits',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
@@ -131,3 +132,5 @@ LOGIN_REDIRECT_URL = 'home'
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "").strip()
 AI_DAILY_LIMIT = int(os.getenv("AI_DAILY_LIMIT", "0"))
+
+DEVELOPER_URL = os.getenv("DEVELOPER_URL", "").strip()

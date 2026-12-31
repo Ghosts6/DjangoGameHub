@@ -22,17 +22,17 @@
 </svg>
 <a href="#content" class="skip">Skip to content</a>
 <header><div class="wrap bar">
-  <a class="brand" href="{% url 'home' %}"><img alt="" src="{% static 'img/arcade.svg' %}">GameHub</a>
+  <a class="brand" data-tip="GameHub home" href="{% url 'home' %}"><img alt="" src="{% static 'img/arcade.svg' %}">GameHub</a>
   <nav aria-label="Main">
-    <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><svg><use href="#pad"/></svg>Arcade</a>
-    <a href="{% url 'top_scores' %}" {% if request.resolver_match.url_name == 'top_scores' %}aria-current="page"{% endif %}><svg><use href="#cup"/></svg>Leaderboard</a>
-    <a href="{% url 'daily' %}" {% if request.resolver_match.url_name == 'daily' %}aria-current="page"{% endif %}>Daily</a>
-    <button id="preferences" aria-label="Arcade settings" title="Arcade settings"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg></button>
+    <a href="{% url 'home' %}" data-tip="Browse all six games" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><svg><use href="#pad"/></svg>Arcade</a>
+    <a href="{% url 'top_scores' %}" data-tip="Compare high scores" {% if request.resolver_match.url_name == 'top_scores' %}aria-current="page"{% endif %}><svg><use href="#cup"/></svg>Leaderboard</a>
+    <a href="{% url 'daily' %}" data-tip="Play today’s challenge" {% if request.resolver_match.url_name == 'daily' %}aria-current="page"{% endif %}>Daily</a>
+    <button id="preferences" data-tip="Sound, motion and game keys" aria-label="Arcade settings"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg></button>
   </nav>
   <div class="account">
-    {% if not user.is_authenticated %}<a href="{% url 'home' %}#login" class="btn login"><svg><use href="#person"/></svg>Sign in</a>{% endif %}
+    {% if not user.is_authenticated %}<a href="{% url 'home' %}#login" class="btn login" data-tip="Sign in or register"><svg><use href="#person"/></svg>Sign in</a>{% endif %}
     {% if user.is_authenticated or request.session.guest_id %}
-    <details><summary><span>{{ user.username|default:"Guest" }}</span></summary>
+    <details><summary data-tip="Account menu"><span>{{ user.username|default:"Guest" }}</span></summary>
       <form action="{% url 'logout' %}" method="post">{% csrf_token %}{% if user.is_authenticated %}<a class="btn" href="{% url 'profile' %}">My profile</a>{% endif %}<button>Sign out</button></form>
     </details>{% endif %}
   </div>
@@ -41,6 +41,12 @@
   {% for message in messages %}<p role="status" class="message">{{ message }}</p>{% endfor %}
   {% block content %}{% endblock %}
 </main>
+<footer><div class="wrap">
+  <span>© {% now "Y" %} GameHub</span>
+  {% if developer_url %}<span>Developed by <a href="{{ developer_url }}" target="_blank" rel="noopener noreferrer">{{ developer_url|cut:"https://" }} ↗</a></span>{% endif %}
+  <a href="#content">Back to top ↑</a>
+</div></footer>
+<div role="tooltip" id="header-tip" hidden></div>
 {% include "preferences.html" %}
 {% block scripts %}{% endblock %}
 </body></html>

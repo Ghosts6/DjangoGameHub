@@ -137,3 +137,51 @@
     updateScreen(!!document.fullscreenElement),
   );
 })();
+
+(() => {
+  const tip = document.querySelector('#header-tip');
+  if (!tip) return;
+  let owner;
+  function hide() {
+    tip.hidden = true;
+    owner?.removeAttribute('aria-describedby');
+    owner = null;
+  }
+  function show(el) {
+    hide();
+    if (el.closest('details[open]')) return;
+    owner = el;
+    el.setAttribute('aria-describedby', tip.id);
+    tip.textContent = el.dataset.tip;
+    tip.hidden = false;
+    const rect = el.getBoundingClientRect();
+    tip.style.top = rect.bottom + 'px';
+    tip.style.left =
+      Math.max(
+        6,
+        Math.min(
+          innerWidth - tip.offsetWidth - 6,
+          rect.left + (rect.width - tip.offsetWidth) / 2,
+        ),
+      ) + 'px';
+  }
+  for (const el of document.querySelectorAll('header [data-tip]')) {
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') show(el);
+    });
+    el.addEventListener('focus', () => {
+      if (el.matches(':focus-visible')) show(el);
+    });
+    el.addEventListener('pointerleave', (e) => {
+      if (owner === el && e.relatedTarget !== tip) hide();
+    });
+    el.addEventListener('blur', hide);
+    el.addEventListener('click', hide);
+  }
+  tip.addEventListener('pointerleave', hide);
+  window.addEventListener('resize', hide);
+  window.addEventListener('scroll', hide);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hide();
+  });
+})();
