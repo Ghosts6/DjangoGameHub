@@ -7,11 +7,20 @@
 .game-container {
   width: 500px;
   height: 380px;
-  background-color: #162b2a;
+  background-color: #103638;
   background-image:
-    linear-gradient(#89ffaa12 1px, transparent 1px),
-    linear-gradient(90deg, #89ffaa12 1px, transparent 1px);
-  background-size: 20px 20px;
+    radial-gradient(ellipse at center, transparent 42%, #031e25aa),
+    repeating-conic-gradient(#8de9a00c 0 25%, transparent 0 50%),
+    radial-gradient(circle at 10px 10px, #73cdaf36 1px, transparent 1.4px),
+    linear-gradient(135deg, #134647, #113933 60%, #144643);
+  background-size:
+    100% 100%,
+    40px 40px,
+    20px 20px,
+    100% 100%;
+  box-shadow:
+    inset 0 0 0 2px #5ca989,
+    inset 0 0 28px #001d21;
 }
 .fruit,
 .snake-segment {
@@ -19,27 +28,80 @@
   height: 20px;
   font: 16px/20px sans-serif;
 }
+.fruit {
+  filter: drop-shadow(0 2px 2px #001d2c);
+}
 .snake-segment {
-  font-size: 0;
-  border-radius: 6px;
-  background: #9ee249;
-  border: 1px solid #172e26;
+  border-radius: 40%;
+  background:
+    radial-gradient(
+      ellipse at center,
+      #e2ff8a 0 12%,
+      #478c33 14% 26%,
+      transparent 29%
+    ),
+    linear-gradient(#d5fa66, #8ece3a 32%, #5ea530 70%, #b1d345);
+  box-shadow:
+    0 0 0 1px #79b437,
+    0 2px 4px #031f1f;
+}
+.snake-segment:last-child {
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
 .snake-segment:first-child {
-  background: #dcfe88;
-  border-radius: 8px;
   z-index: 1;
+  border-radius: 34% 60% 60% 34%;
+  background: radial-gradient(ellipse at 70% 40%, #dfff83, #8bcc3c 80%);
 }
 .snake-segment:first-child:after {
   content: '';
   position: absolute;
-  left: 4px;
-  top: 5px;
-  width: 4px;
-  height: 6px;
-  border-radius: 4px;
-  background: #182818;
-  box-shadow: 7px 0 #182818;
+  left: 10px;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #101b13;
+  box-shadow:
+    0 11px #101b13,
+    0 0 0 1px #ffc94a,
+    0 11px 0 1px #ffc94a;
+}
+.snake-segment:first-child:before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 6px;
+  width: 10px;
+  height: 8px;
+  background: #ff697c;
+  clip-path: polygon(
+    0 35%,
+    54% 35%,
+    100% 0,
+    78% 50%,
+    100% 100%,
+    54% 65%,
+    0 65%
+  );
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .running .snake-segment:first-child:before {
+    animation: flick 1.6s infinite;
+  }
+}
+@keyframes flick {
+  0%,
+  60%,
+  85%,
+  100% {
+    transform: scaleX(0.2);
+  }
+  70%,
+  95% {
+    transform: scaleX(1);
+  }
 }
 .directions {
   justify-content: center;
@@ -54,4 +116,7 @@
 }
 .directions button:active {
   color: var(--accent);
+}
+#start {
+  top: 72%;
 }

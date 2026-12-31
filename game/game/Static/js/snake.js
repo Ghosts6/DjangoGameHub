@@ -7,7 +7,9 @@ function setRandomPosition(fruit) {
   const occupied = new Set(snakeSegments.map((s) => s.left + ',' + s.top));
   for (const other of container.querySelectorAll('.fruit')) {
     if (other !== fruit && other.style.display !== 'none') {
-      occupied.add(parseInt(other.style.left) + ',' + parseInt(other.style.top));
+      occupied.add(
+        parseInt(other.style.left) + ',' + parseInt(other.style.top),
+      );
     }
   }
   const free = [];
@@ -81,7 +83,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const previous = bananaTime;
     bananaTime = (bananaTime + game.speed) % 15000;
     if (previous < 10000 && bananaTime >= 10000) {
-      for (const banana of document.querySelectorAll('.banana')) banana.style.display = 'none';
+      for (const banana of document.querySelectorAll('.banana'))
+        banana.style.display = 'none';
     } else if (bananaTime < previous) {
       for (const banana of document.querySelectorAll('.banana')) {
         banana.style.display = 'block';
@@ -89,7 +92,16 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
   }
-  fruits.forEach(setRandomPosition);
+
+  function orientSnake() {
+    snakeSegments.forEach(({ element, left, top }, i) => {
+      const next = snakeSegments[i - 1];
+      const angle = next
+        ? Math.atan2(next.top - top, next.left - left)
+        : Math.atan2(game.direction.y, game.direction.x);
+      element.style.transform = 'rotate(' + angle + 'rad)';
+    });
+  }
 
   function createSnakeSegment(left, top) {
     const segment = document.createElement('div');
@@ -105,8 +117,12 @@ document.addEventListener('DOMContentLoaded', function () {
     snakeSegments.length = 0;
 
     // Calculate starting position (centered)
-    const initialX = Math.floor(elements.container.clientWidth / (2 * game.gridSize)) * game.gridSize;
-    const initialY = Math.floor(elements.container.clientHeight / (2 * game.gridSize)) * game.gridSize;
+    const initialX =
+      Math.floor(elements.container.clientWidth / (2 * game.gridSize)) *
+      game.gridSize;
+    const initialY =
+      Math.floor(elements.container.clientHeight / (2 * game.gridSize)) *
+      game.gridSize;
 
     // Create head
     const head = createSnakeSegment(initialX, initialY);
@@ -150,6 +166,8 @@ document.addEventListener('DOMContentLoaded', function () {
       segment.element.style.left = `${segment.left}px`;
       segment.element.style.top = `${segment.top}px`;
     });
+
+    orientSnake();
 
     // Check collisions
     if (checkCollisionWithBorders() || checkCollisionWithItself()) {
@@ -195,7 +213,10 @@ document.addEventListener('DOMContentLoaded', function () {
   function checkCollisionWithItself() {
     const head = snakeSegments[0];
     for (let i = 4; i < snakeSegments.length; i++) {
-      if (head.left === snakeSegments[i].left && head.top === snakeSegments[i].top) {
+      if (
+        head.left === snakeSegments[i].left &&
+        head.top === snakeSegments[i].top
+      ) {
         return true;
       }
     }
@@ -272,6 +293,8 @@ document.addEventListener('DOMContentLoaded', function () {
     elements.scoreDisplay.innerText = '0';
     createSnake();
 
+    orientSnake();
+
     // Start game loop
     game.gameInterval = setInterval(moveSnake, game.speed);
 
@@ -283,12 +306,21 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.addEventListener('keydown', (event) => {
-    const key = arcadeKey(event).replace('Key','').toLowerCase();
+    const key = arcadeKey(event).replace('Key', '').toLowerCase();
     if (
       event.ctrlKey ||
       event.metaKey ||
       event.altKey ||
-      !['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)
+      ![
+        'w',
+        'a',
+        's',
+        'd',
+        'arrowup',
+        'arrowdown',
+        'arrowleft',
+        'arrowright',
+      ].includes(key)
     )
       return;
     event.preventDefault();
@@ -303,7 +335,8 @@ document.addEventListener('DOMContentLoaded', function () {
     elements.container.setPointerCapture(event.pointerId);
   });
   elements.container.addEventListener('pointermove', (event) => {
-    if (!origin || !elements.container.hasPointerCapture(event.pointerId)) return;
+    if (!origin || !elements.container.hasPointerCapture(event.pointerId))
+      return;
     const dx = event.clientX - origin[0],
       dy = event.clientY - origin[1];
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
@@ -319,5 +352,6 @@ document.addEventListener('DOMContentLoaded', function () {
     origin = null;
   });
   createSnake();
+  fruits.forEach(setRandomPosition);
   connectGame(startGame);
 });
