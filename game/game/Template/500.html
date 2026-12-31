@@ -1,32 +1,22 @@
-{%load static %}
-<!DOCTYPE html>
-<link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon/favicon-32x32.png'%}">
-<link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon/favicon-16x16.png'%}">
-<link rel="manifest" href="{% static 'favicon/site.webmanifest' %}">
-<link rel="mask-icon" href="{% static 'favicon/safari-pinned-tab.svg' %}" color="#5bbad5">
-<link href="{% static 'css/500.css'%}" rel="stylesheet">
-<meta name="msapplication-TileColor" content="#603cba">
-<meta name="theme-color" content="#ffffff">
-
-<body class="loading">
-  <h1>500</h1>
-  <h2>Unexpected Error <b>:(</b></h2>
-  <div class="gears">
-    <div class="gear one">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
-    <div class="gear two">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
-    <div class="gear three">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
-  </div>
-  <script src="{% static 'js/500.js'%}"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Server error · GameHub</title>
+  <style>
+    body { background: #0e0f14; color: #f8f8fc; text-align: center; font: 17px/1.5 system-ui,sans-serif }
+    main { margin: 20vh auto; padding: 16px }
+    strong, a { color: #bcfa67 }
+    a { display: inline-block; padding: 14px }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>GameHub · 500</strong>
+    <h1>Something went wrong</h1>
+    <p>Please try again in a moment.</p>
+    <a href="/">Back to arcade</a>
+  </main>
 </body>
+</html>

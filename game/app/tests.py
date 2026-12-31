@@ -184,3 +184,26 @@ class HubTests(TestCase):
             self.assertEqual(self.answer("start_game").status_code, 429)
             self.assertEqual(self.submit("", 0).status_code, 429)
             ask.assert_not_called()
+
+    def test_arcade_navigation(self):
+        page = self.client.get("/")
+        self.assertContains(page, 'class="card"', count=5)
+        self.assertContains(page, 'id="auth"')
+        self.assertContains(page, 'aria-label="Search games"')
+        self.assertContains(
+            self.client.get("/missing/"), "Back to arcade", status_code=404
+        )
+
+    def test_accessible_game_controls(self):
+        board = self.client.post("/", {"selected_game": "tic_tac"}, follow=True)
+        self.assertContains(board, '<button class="cell"', count=9)
+        page = self.client.get("/snake/")
+        self.assertContains(page, 'data-key="arrow', count=4)
+        self.assertContains(page, 'id="pause"')
+        self.assertContains(page, 'id="start"')
+
+    def test_leaderboard_marks_guest_personal_best(self):
+        self.submit(self.start_round(), 5)
+        self.assertContains(
+            self.client.get("/top_scores/"), 'aria-current="true"', count=1
+        )
