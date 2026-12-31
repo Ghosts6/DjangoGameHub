@@ -27,13 +27,13 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url('../img/snake.webp') center 36% / cover;
+  background: url('../img/cover-snake.webp') center 36% / cover;
 }
 .rank h2.flappy_bird:before {
-  background: url('../img/covers.webp') left 19%/201% auto;
+  background: url('../img/cover-flight.webp') center / cover;
 }
 .rank h2.dinosaur:before {
-  background: url('../img/covers.webp') left 81%/201% auto;
+  background: url('../img/cover-run.webp') center / cover;
 }
 .rank h2:after {
   background: linear-gradient(transparent, #101018ed);

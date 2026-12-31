@@ -122,7 +122,7 @@ progress {
   accent-color: var(--accent);
 }
 .mission {
-  --art: url('../img/snake.webp');
+  --art: url('../img/cover-snake.webp');
   background:
     linear-gradient(90deg, #13151efa 0%, #13151ee8 38%, #13151e22),
     var(--art) center/cover;
@@ -132,10 +132,10 @@ progress {
   --art: url('../img/neon.svg');
 }
 .mission.flappy_bird {
-  --art: url('../img/flappy_bird/background.png');
+  --art: url('../img/cover-flight.webp');
 }
 .mission.dinosaur {
-  --art: url('../img/desert.svg');
+  --art: url('../img/cover-run.webp');
 }
 .mission h1,
 .mission p {

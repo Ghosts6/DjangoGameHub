@@ -15,7 +15,7 @@
   z-index: -1;
 }
 .hero:before {
-  background: url('../img/snake.webp') right center/cover;
+  background: url('../img/cover-snake.webp') right center/cover;
   left: 28%;
 }
 .hero:after {
@@ -116,7 +116,7 @@ input::placeholder {
   position: relative;
   overflow: hidden;
   aspect-ratio: 1.36;
-  background: url('../img/snake.webp') 56% center/cover;
+  background: url('../img/cover-snake.webp') 56% center/cover;
 }
 .art:not(.snake) {
   background: none;
@@ -129,9 +129,6 @@ input::placeholder {
 }
 .art.tic_tac:before {
   background-position: 100% 0;
-}
-.art.dinosaur:before {
-  background-position: 0 100%;
 }
 .art.akinator:before {
   background-position: 100% 100%;
@@ -273,4 +270,12 @@ input::placeholder {
   .art:not(.snake):before {
     inset: -42% 0;
   }
+}
+.art.dinosaur:not(.snake):before {
+  inset: 0;
+  background: url('../img/cover-run.webp') center/cover;
+}
+.art.flappy_bird:not(.snake):before {
+  inset: 0;
+  background: url('../img/cover-flight.webp') center/cover;
 }
