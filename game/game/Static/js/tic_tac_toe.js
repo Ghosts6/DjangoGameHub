@@ -38,9 +38,10 @@ function cellClick(row, col) {
     return;
   }
 
-  arcadeSound('bounce');
   moves.push(row * 3 + col);
-  const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+  const cell = document.querySelector(
+    `.cell[data-row="${row}"][data-col="${col}"]`,
+  );
   const svgSize = 80;
 
   if (currentPlayer === 1) {
@@ -58,12 +59,15 @@ function cellClick(row, col) {
 
   cell.setAttribute(
     'aria-label',
-    cell.getAttribute('aria-label').replace('empty', currentPlayer === 1 ? 'O' : 'X'),
+    cell
+      .getAttribute('aria-label')
+      .replace('empty', currentPlayer === 1 ? 'O' : 'X'),
   );
   cell.setAttribute('aria-disabled', 'true');
   currentPlayer = 3 - currentPlayer;
   const turn = document.getElementById('turn');
-  turn.textContent = currentPlayer === 1 ? 'Player 1 · O to move' : 'Player 2 · X to move';
+  turn.textContent =
+    currentPlayer === 1 ? 'Player 1 · O to move' : 'Player 2 · X to move';
   turn.style.color = currentPlayer === 1 ? '#7ee5ff' : '#ff89c6';
 
   checkGameStatus();
@@ -76,124 +80,62 @@ document.querySelectorAll('.cell').forEach((cell) => {
   cell.addEventListener('click', () => cellClick(row, col));
 });
 
-function checkForWinner() {
-  for (let i = 0; i < 3; i++) {
-    if (
-      cellState[i][0] !== 0 &&
-      cellState[i][0] === cellState[i][1] &&
-      cellState[i][1] === cellState[i][2]
-    ) {
-      return cellState[i][0];
-    }
-  }
-
-  for (let i = 0; i < 3; i++) {
-    if (
-      cellState[0][i] !== 0 &&
-      cellState[0][i] === cellState[1][i] &&
-      cellState[1][i] === cellState[2][i]
-    ) {
-      return cellState[0][i];
-    }
-  }
-
-  if (
-    cellState[0][0] !== 0 &&
-    cellState[0][0] === cellState[1][1] &&
-    cellState[1][1] === cellState[2][2]
-  ) {
-    return cellState[0][0];
-  }
-
-  if (
-    cellState[0][2] !== 0 &&
-    cellState[0][2] === cellState[1][1] &&
-    cellState[1][1] === cellState[2][0]
-  ) {
-    return cellState[0][2];
-  }
-
-  return 0;
-}
-
-function checkForDraw() {
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 3; j++) {
-      if (cellState[i][j] === 0) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
+// The same line definitions decide the outcome and draw every winning line.
+const lines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
+const cells = [...document.querySelectorAll('.cell')];
 
 function checkGameStatus() {
-  const winner = checkForWinner();
-
-  if (winner !== 0) {
-    endGame(winner);
-  } else if (checkForDraw()) {
-    endGame(0);
+  const winner = 3 - currentPlayer;
+  const wins = lines.filter((line) =>
+    line.every((i) => cellState[Math.floor(i / 3)][i % 3] === winner),
+  );
+  if (!wins.length && moves.length < 9) {
+    arcadeSound('bounce');
+    return;
   }
-}
-
-function endGame(winner) {
+  finished = true;
   stopStopwatch();
-  if (winner) highlightWinningCells(winner);
-  const result = winner ? 'Player ' + winner + ' wins!' : 'Draw!';
-  document.querySelector('#turn').textContent = result;
+  const result = wins.length ? 'Player ' + winner + ' wins!' : 'Draw!';
+  const turn = document.querySelector('#turn');
+  turn.textContent = result;
+  turn.style.color = wins.length
+    ? winner === 1
+      ? '#7ee5ff'
+      : '#ff89c6'
+    : 'var(--ink)';
+  for (const line of wins) drawWin(line, turn.style.color);
+  arcadeSound(wins.length ? (winner === 1 ? 'o-win' : 'x-win') : 'draw');
   activeMs = seconds * 1000;
   saveScore('tic_tac', 0, replay, moves);
-  showResult(result);
+  // Leave the board visible while the strike is drawn, before showing the dialog.
+  setTimeout(() => showResult(result), wins.length ? 1200 : 550);
 }
 
-function highlightWinningCells(winner) {
-  let winningCells = [];
-
-  for (let i = 0; i < 3; i++) {
-    if (cellState[i][0] === winner && cellState[i][1] === winner && cellState[i][2] === winner) {
-      winningCells = [
-        [i, 0],
-        [i, 1],
-        [i, 2],
-      ];
-    }
+function drawWin(line, color) {
+  for (const i of line) cells[i].classList.add('winning-cell');
+  const svg = document.querySelector('.win-overlay');
+  const strike = document.createElementNS(svg.namespaceURI, 'line');
+  // Normalized coordinates keep the strike aligned after resizing or rotating.
+  const center = (i) => [i % 3, Math.floor(i / 3)].map((v) => 50 + v * 100);
+  const from = center(line[0]),
+    to = center(line[2]);
+  for (const [i, axis] of ['x', 'y'].entries()) {
+    const extension = (to[i] - from[i]) * 0.16;
+    strike.setAttribute(axis + '1', from[i] - extension);
+    strike.setAttribute(axis + '2', to[i] + extension);
   }
-
-  for (let i = 0; i < 3; i++) {
-    if (cellState[0][i] === winner && cellState[1][i] === winner && cellState[2][i] === winner) {
-      winningCells = [
-        [0, i],
-        [1, i],
-        [2, i],
-      ];
-    }
-  }
-
-  if (cellState[0][0] === winner && cellState[1][1] === winner && cellState[2][2] === winner) {
-    winningCells = [
-      [0, 0],
-      [1, 1],
-      [2, 2],
-    ];
-  }
-
-  if (cellState[0][2] === winner && cellState[1][1] === winner && cellState[2][0] === winner) {
-    winningCells = [
-      [0, 2],
-      [1, 1],
-      [2, 0],
-    ];
-  }
-
-  for (const [row, col] of winningCells) {
-    const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
-    drawLineOnCell(cell, winner);
-  }
-}
-
-function drawLineOnCell(cell, winner) {
-  cell.classList.add('winning-cell', winner === 1 ? 'player1' : 'player2');
+  strike.setAttribute('pathLength', '1');
+  strike.setAttribute('stroke', color);
+  svg.append(strike);
 }
 
 startStopwatch();

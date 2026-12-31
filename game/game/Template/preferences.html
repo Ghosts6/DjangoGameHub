@@ -22,4 +22,14 @@
 <audio id="music" loop preload="none" src="{% static 'audio/loop.mp3' %}"></audio>
 <audio id="coin" preload="none" src="{% static 'audio/coin.mp3' %}"></audio>
 <audio id="bounce" preload="none" src="{% static 'audio/bounce.mp3' %}"></audio>
+{% if match_token %}
+<audio id="o-win" preload="auto" src="{% static 'audio/o-win.mp3' %}"></audio>
+<audio id="x-win" preload="auto" src="{% static 'audio/x-win.mp3' %}"></audio>
+<audio id="draw" preload="auto" src="{% static 'audio/draw.mp3' %}"></audio>
+{% elif round_token %}
+<audio id="loss" preload="auto" src="{% static 'audio/loss.mp3' %}"></audio>
+{% if request.resolver_match.url_name == 'neon' %}
+<audio id="life" preload="auto" src="{% static 'audio/life.mp3' %}"></audio>
+{% endif %}
+{% endif %}
 <script src="{% static 'js/preferences.js' %}"></script>

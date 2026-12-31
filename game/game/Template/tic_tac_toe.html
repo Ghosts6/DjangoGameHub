@@ -9,6 +9,7 @@
   {% for row in '012' %}{% for col in '012' %}
   <button class="cell" data-row="{{ row }}" data-col="{{ col }}" aria-label="Row {{ forloop.parentloop.counter }}, column {{ forloop.counter }}, empty"></button>
   {% endfor %}{% endfor %}
+  <svg class="win-overlay" viewBox="0 0 300 300" aria-hidden="true"></svg>
 </div>
 {% endblock %}
 {% block hint %}Two players, one screen. Take turns to get three in a row.{% endblock %}

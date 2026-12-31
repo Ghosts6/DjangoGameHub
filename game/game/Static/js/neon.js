@@ -162,8 +162,10 @@
       level++;
       build();
     } else if (!balls.length) {
-      if (--lives) launch();
-      else showResult('Game over', 'neon', score);
+      if (--lives) {
+        window.arcadeSound?.('life');
+        launch();
+      } else showResult('Game over', 'neon', score);
     }
   }
   function box(x, y, w, h, color) {

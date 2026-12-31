@@ -11,7 +11,7 @@ let finished = false;
 
 function showResult(title, game, score) {
   if (playing) activeMs += performance.now() - since;
-  arcadeSound('coin');
+  if (game) arcadeSound('loss');
   finished = true;
   playing = false;
   document.querySelector('#result').textContent = title;
