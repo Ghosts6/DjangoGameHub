@@ -1,28 +1,23 @@
-![baner](https://github.com/Ghosts6/Local-website/blob/main/img/Baner.png)
-# 🌐DjangoGameHub :
+# GameHub
 
-This is the source code for a web platform hosting a collection of classic and AI-powered games. The site uses Django and SQLite with HTML, CSS and JavaScript. Players can enjoy classic arcade games like Snake, Flappy Bird, Tic-Tac-Toe, and Chrome's Dinosaur Game, compete on leaderboards, and challenge an AI in the new Akinator game.
+Play six browser games with keyboard, mouse or touch controls. The project uses Django, SQLite or PostgreSQL, HTML, CSS and JavaScript.
 
-## 🎮 Games Included:
-*   **Snake Game:** Navigate the snake, eat food, and grow without hitting walls or yourself. Compete for high scores.
-*   **Flappy Bird:** Test your reflexes by guiding a bird through a series of pipes.
-*   **Tic-Tac-Toe:** A classic two-player game.
-*   **Chrome's Dinosaur Game:** Jump over obstacles in an endless runner.
-*   **Akinator (AI-Powered):** Think of a character, and the Akinator (powered by OpenAI) will try to guess it by asking a series of questions.
+## Games
 
-## ✨ Features:
-*   **User Authentication:** Login/Register system for personalized experience.
-*   **Guest Play:** Play games without needing to register.
-*   **Leaderboards:** Track and compare high scores across different games.
-*   **Modern UI/UX:** Engaging and responsive design for a smooth gaming experience.
-*   **AI Integration:** Akinator game leverages OpenAI for intelligent guessing.
+- **Neon Breaker** — Move the paddle with the mouse, drag or use the arrow keys. Chain brick hits for up to 5× points. Catch M for multiball, W for a wider paddle and L for automatic lasers.
+- **Snake** — Collect fruit while avoiding the walls and your tail.
+- **Dino Run** — Jump over cacti and survive as long as possible.
+- **Flappy Bird** — Tap or press Space to fly between obstacles.
+- **Tic-Tac-Toe** — Two local players take turns on the same device.
+- **Akinator** — Sign in and answer questions about a character. Requires optional OpenAI configuration.
 
-## 🚀 Technologies Used:
+## Player features
 
-Backend: Python, Django, SQLite, OpenAI API
-Frontend: HTML, CSS, JavaScript, Particles.js
+Guests can play all games except Akinator. Sign in before a round to earn XP. Open the account menu for your profile, playtime, personal bests, global ranks and recent rounds. Profiles are private until you enable sharing. Ranked names remain visible. Scores recorded before activity tracking count toward personal bests but have no duration or recent activity timestamp.
 
-![Django](https://img.shields.io/badge/django-%23092E20.svg?style=plastic&logo=django&logoColor=white) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=plastic&logo=html5&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=plastic&logo=javascript&logoColor=%23F7DF1E) ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=plastic&logo=css3&logoColor=white) ![Python](https://img.shields.io/badge/python-3670A0?style=plastic&logo=python&logoColor=ffdd54) ![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=plastic&logo=openai&logoColor=white)
+- **Achievements** award XP once per badge. Every 250 XP adds a level. First Steps and Champion unlock new avatars.
+- **Daily challenges** rotate at midnight UTC. Meet the target in one round for 75 XP once per day. Daily rankings show the best scores for that game. Weekly standings count challenge days completed since Monday UTC. Your profile links to your streak and the previous seven days.
+- **Arcade settings** store independent sound and music levels, reduced motion and custom game keys in your browser. Music starts muted. Fullscreen is available in supporting browsers.
 
 ## ⚙️ Setup and Installation:
 
@@ -68,7 +63,7 @@ Frontend: HTML, CSS, JavaScript, Particles.js
     ```
     The application will be available at `http://127.0.0.1:8000/`.
 
-## 🎬 Demo:
+## Earlier gameplay demo
 
 [Demo.webm](https://github.com/user-attachments/assets/01c084d7-cb3e-46f3-a35e-2e648e665d18)
 
