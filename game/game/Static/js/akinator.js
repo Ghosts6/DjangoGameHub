@@ -199,6 +199,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const controls = document.querySelectorAll('.akinator-container button');
   async function sendAnswer(answer) {
+    const previous = akinatorQuestion.textContent;
+    const error = document.querySelector('#ai-error');
+    error.textContent = '';
     controls.forEach((button) => (button.disabled = true));
     akinatorQuestion.textContent = 'Thinking…';
     akinatorQuestion.setAttribute('aria-busy', 'true');
@@ -210,7 +213,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const data = await response.json();
       if (!response.ok) {
-        akinatorQuestion.textContent = data.error || 'Please try again.';
+        akinatorQuestion.textContent = previous;
+        error.textContent = data.error || 'Please try again.';
       } else if (data.success) {
         stopStopwatch();
         guessArea.style.display = 'none';
@@ -223,7 +227,8 @@ document.addEventListener('DOMContentLoaded', () => {
         updateUI(data);
       }
     } catch {
-      akinatorQuestion.textContent = 'Connection failed. Please try again.';
+      akinatorQuestion.textContent = previous;
+      error.textContent = 'Connection failed. Please try again.';
     } finally {
       akinatorQuestion.removeAttribute('aria-busy');
       controls.forEach((button) => (button.disabled = false));
@@ -239,6 +244,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   resetGameBtn.addEventListener('click', () => {
     stopStopwatch();
+    document.querySelector('#ai-error').textContent = '';
+    document.querySelector('#clock').textContent = '00:00:00';
     gameState.lastGuess = null;
     updateUI({});
   });

@@ -22,7 +22,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import akinator as ai
 from .form import UserForm
-from .limits import limited
+from .limits import limited, over_limit
 from .models import Award, GameScore, Guest
 from .progress import DAILY_XP, TITLES, challenge, record, streak
 
@@ -220,14 +220,27 @@ def akinator(request):
         or settings.AI_DAILY_LIMIT <= 0
     ):
         return JsonResponse({"error": "Akinator is currently disabled."}, status=503)
-    if limited(request, "ai", 20) or not ai.reserve_call():
-        return JsonResponse({"error": "Request limit reached. Try later."}, status=429)
+    if (
+        limited(request, "ai", 100)
+        or over_limit(f"ai:turns:{request.user.pk}", 40)
+        or (answer == "start_game" and over_limit(f"ai:starts:{request.user.pk}", 6))
+    ):
+        return JsonResponse(
+            {"error": "Please wait a minute before trying again."},
+            status=429,
+            headers={"Retry-After": "60"},
+        )
+    if not ai.reserve_call():
+        return JsonResponse(
+            {"error": "Daily game budget reached. Try again after midnight UTC."},
+            status=429,
+        )
 
     reply = ai.next_question(history)
     is_guess = reply.startswith("GUESS:")
     text = reply.removeprefix("GUESS:").strip()
-    if not text:
-        return JsonResponse({"error": "No response. Please retry."}, status=502)
+    if not ai.valid_reply(reply):
+        return JsonResponse({"error": "No valid response. Please retry."}, status=502)
     if answer == "start_game":
         request.session["ai_match"] = [str(uuid.uuid4()), time.time()]
     request.session["ai_history"] = [*history, {"role": "assistant", "content": reply}]

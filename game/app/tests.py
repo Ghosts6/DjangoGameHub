@@ -286,3 +286,41 @@ class HubTests(TestCase):
         page = self.client.get("/akinator/")
         self.assertContains(page, 'id="game-fullscreen"')
         self.assertContains(page, 'aria-label="Close game and return to arcade"')
+
+    @patch("app.akinator.next_question")
+    def test_ai_only_game_inputs_and_bounded_outputs(self, ask):
+        self.client.force_login(User.objects.create_user(self.name))
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=100
+        ):
+            for value in ("arbitrary text", ["yes"], 1, None, "yes" * 600):
+                self.assertEqual(self.answer(value).status_code, 400)
+            self.assertEqual(self.answer("start_game", model="other").status_code, 400)
+            ask.assert_not_called()
+            ask.side_effect = [
+                "Is it real?",
+                "<b>bad?</b>",
+                "GUESS: ",
+                "A? B?",
+                "x" * 200 + "?",
+            ]
+            self.assertEqual(self.answer("start_game").status_code, 200)
+            history = self.client.session["ai_history"]
+            for _ in range(4):
+                self.assertEqual(self.answer("yes").status_code, 502)
+                self.assertEqual(self.client.session["ai_history"], history)
+
+    @patch("app.akinator.next_question", return_value="Is it real?")
+    def test_ai_full_round_and_restart_limit(self, ask):
+        self.client.force_login(User.objects.create_user(self.name))
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=100
+        ):
+            self.assertEqual(self.answer("start_game").status_code, 200)
+            for _ in range(29):
+                self.assertEqual(self.answer("no").status_code, 200)
+            self.assertEqual(self.answer("yes").status_code, 400)
+            for _ in range(5):
+                self.assertEqual(self.answer("start_game").status_code, 200)
+            self.assertEqual(self.answer("start_game").status_code, 429)
+            self.assertEqual(ask.call_count, 35)

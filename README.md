@@ -45,7 +45,7 @@ Guests can play all games except Akinator. Sign in before a round to earn XP. Op
     - Generate a fresh `SECRET_KEY` using the command in the template.
     - Set `ALLOWED_HOSTS` to the local address you open in your browser, without its port.
     - Set `DEBUG=True` for local development so Django serves the game assets.
-    - Akinator is off by default. To opt in, set `OPENAI_API_KEY`, a Chat Completions model in `OPENAI_MODEL`, and a positive `AI_DAILY_LIMIT` for all players combined. Sign in to play. The limit counts requests, including failed attempts, and does not cap spending.
+    - Akinator is off by default. To opt in, set `OPENAI_API_KEY`, a Chat Completions model in `OPENAI_MODEL`, and a positive `AI_DAILY_LIMIT` for all players combined. Sign in to play. The limit counts requests, including failed attempts, and does not cap spending. A budget of 300 allows ten full 30-turn rounds. Short windows limit each account to 40 turns and six starts per minute and each network peer to 100 turns per minute per cache instance.
 
     Django creates a local SQLite database during migration by default. For PostgreSQL, create an empty local database and set `PGDATABASE` to its name. The driver reads the standard libpq connection variables. Verify the database selection before migrating.
 
