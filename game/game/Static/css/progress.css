@@ -1,23 +1,166 @@
-.identity,.numbers,.stat,.choice{display:flex;align-items:center;gap:16px}
-.identity{flex-wrap:wrap;margin-bottom:24px;overflow-wrap:anywhere}
-.identity button,.stat b{margin-left:auto}
-.portrait{display:inline-block;width:82px;aspect-ratio:1;background:var(--shade,#bcfa67);border-radius:20%;position:relative}
-.portrait:before{content:"";position:absolute;inset:16%;background:#15152a;mask:url(../img/arcade.svg) center/contain no-repeat}
-.wave{--shade:#79dbfa}.ember{--shade:#ff926d}.star{--shade:#f8cc58}.nova{--shade:#dc9dff}
-.wave:before{transform:rotate(180deg)}
-.ember:before{mask-image:url(../img/ember.svg)}
-.star:before{mask-image:url(../img/star.svg)}
-.nova:before{mask-image:url(../img/nova.svg)}
-.numbers,.columns,.badges{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));margin:22px 0}
-.numbers div,.columns section,.badges article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
-.numbers div,small,.columns p,.badges p,.panel p{color:var(--sub)}
-.numbers strong{display:block;font-size:28px;color:var(--accent)}
-.columns h2,.badges h3{font-size:22px;margin-bottom:15px}
-.stat{padding:14px 0;gap:10px;border-top:1px solid var(--line)}
-.stat small{margin-left:auto}
-fieldset{margin:14px 0;border:1px solid var(--line);border-radius:14px}
-.choice{padding:6px}
-#edit input{display:inline-block;width:auto;accent-color:var(--accent)}
-.choice .portrait{width:38px}
-.share,.stat b,.unlocked h3{color:var(--accent)}
-progress{width:100%;accent-color:var(--accent)}
+.identity,
+.numbers,
+.stat,
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.identity {
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.identity button,
+.stat b {
+  margin-left: auto;
+}
+.portrait {
+  display: inline-block;
+  width: 82px;
+  aspect-ratio: 1;
+  background: var(--shade, #bcfa67);
+  border-radius: 20%;
+  position: relative;
+}
+.portrait:before {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  background: #15152a;
+  mask: url(../img/arcade.svg) center/contain no-repeat;
+}
+.wave {
+  --shade: #79dbfa;
+}
+.ember {
+  --shade: #ff926d;
+}
+.star {
+  --shade: #f8cc58;
+}
+.nova {
+  --shade: #dc9dff;
+}
+.wave:before {
+  transform: rotate(180deg);
+}
+.ember:before {
+  mask-image: url(../img/ember.svg);
+}
+.star:before {
+  mask-image: url(../img/star.svg);
+}
+.nova:before {
+  mask-image: url(../img/nova.svg);
+}
+.numbers,
+.columns,
+.badges {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+  margin: 22px 0;
+}
+.numbers div,
+.columns section,
+.badges article,
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+}
+.numbers div,
+small,
+.columns p,
+.badges p,
+.panel p {
+  color: var(--sub);
+}
+.numbers strong {
+  display: block;
+  font-size: 28px;
+  color: var(--accent);
+}
+.columns h2,
+.badges h3 {
+  font-size: 22px;
+  margin-bottom: 15px;
+}
+.stat {
+  padding: 14px 0;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.stat small {
+  margin-left: auto;
+}
+fieldset {
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.choice {
+  padding: 6px;
+}
+#edit input {
+  display: inline-block;
+  width: auto;
+  accent-color: var(--accent);
+}
+.choice .portrait {
+  width: 38px;
+}
+.share,
+.stat b,
+.unlocked h3 {
+  color: var(--accent);
+}
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.mission {
+  --art: url('../img/snake.webp');
+  background:
+    linear-gradient(90deg, #13151efa 0%, #13151ee8 38%, #13151e22),
+    var(--art) center/cover;
+  padding: clamp(24px, 5vw, 64px);
+}
+.mission.neon {
+  --art: url('../img/neon.svg');
+}
+.mission.flappy_bird {
+  --art: url('../img/flappy_bird/background.png');
+}
+.mission.dinosaur {
+  --art: url('../img/desert.svg');
+}
+.mission h1,
+.mission p {
+  margin: 16px 0;
+  color: var(--ink);
+}
+.mission progress {
+  display: block;
+  width: min(350px, 100%);
+  margin: 12px 0 20px;
+}
+.stat {
+  overflow-wrap: anywhere;
+}
+.stat small:first-child {
+  margin-left: 0;
+}
+@media (max-width: 820px) {
+  .mission {
+    background:
+      linear-gradient(#13151ebd, #13151eea),
+      var(--art) center/cover;
+  }
+}
+.share {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

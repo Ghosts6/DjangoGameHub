@@ -241,3 +241,29 @@ class HubTests(TestCase):
         self.assertEqual(self.submit(token, 11, "neon").status_code, 400)
         self.assertEqual(self.submit(token, 20, "neon").status_code, 200)
         self.assertContains(self.client.get("/top_scores/"), "<strong>20</strong>")
+
+    def test_daily_goal_streak_and_weekly_rollover(self):
+        from datetime import datetime, timedelta, timezone
+        from uuid import uuid4
+
+        from .models import Award
+        from .progress import challenge, record, streak
+
+        user = User.objects.create_user(self.name)
+        self.client.force_login(user)
+        monday = datetime(2026, 12, 28, 12, tzinfo=timezone.utc)
+        for offset in [-1, 0, 0]:
+            when = monday + timedelta(days=offset)
+            game, goal = challenge(when.date())
+            record(uuid4(), dict(user=user, game=game, score=goal, played_at=when))
+        self.assertEqual(Award.objects.filter(code__startswith="daily:").count(), 2)
+        with patch("app.views.timezone.localdate", return_value=monday.date()):
+            page = self.client.get("/daily/")
+            self.assertContains(page, "2 day streak")
+            self.assertEqual(page.context["weekly"][0]["total"], 1)
+            self.assertEqual(len(page.context["daily_rows"]), 1)
+        self.assertEqual(streak({monday.date()}, monday.date() + timedelta(days=2)), 0)
+
+    def test_guest_no_daily_xp(self):
+        self.submit(self.start_round(), 25)
+        self.assertContains(self.client.get("/daily/"), "Sign in to earn XP")

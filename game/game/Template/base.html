@@ -26,6 +26,7 @@
   <nav aria-label="Main">
     <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><svg><use href="#pad"/></svg>Arcade</a>
     <a href="{% url 'top_scores' %}" {% if request.resolver_match.url_name == 'top_scores' %}aria-current="page"{% endif %}><svg><use href="#cup"/></svg>Leaderboard</a>
+    <a href="{% url 'daily' %}" {% if request.resolver_match.url_name == 'daily' %}aria-current="page"{% endif %}>Daily</a>
     <button id="preferences" aria-label="Arcade settings" title="Arcade settings"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg></button>
   </nav>
   <div class="account">

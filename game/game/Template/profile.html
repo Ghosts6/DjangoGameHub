@@ -36,6 +36,7 @@
 {% for name,date,score in recent %}<div class="stat">{{ name }} <small>{{ date|date:"M j, H:i" }} UTC</small><b>{{ score }}</b></div>{% empty %}<p>Your next completed round will appear here.</p>{% endfor %}
 </section>
 </div>
+<p class="message">Earn bonus XP and track your streak in the <a class="share" href="{% url 'daily' %}">daily challenge ↗</a></p>
 <h2>Achievements</h2>
 <div class="badges">{% for name,goal,value,target,points,earned in badges %}
   <article class="{% if earned %}unlocked{% endif %}"><h3>{% if earned %}★ {% endif %}{{ name }}</h3><p>{{ goal }}</p>

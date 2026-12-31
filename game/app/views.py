@@ -2,6 +2,7 @@ import json
 import os
 import time
 import uuid
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import messages
@@ -9,7 +10,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.core import signing
 from django.core.exceptions import RequestDataTooBig
-from django.db.models import F, Window
+from django.db.models import Count, F, Max, Window
 from django.db.models.functions import RowNumber
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -22,8 +23,8 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from . import akinator as ai
 from .form import UserForm
 from .limits import limited
-from .models import GameScore, Guest
-from .progress import record
+from .models import Award, GameScore, Guest
+from .progress import DAILY_XP, TITLES, challenge, record, streak
 
 
 @sensitive_post_parameters("password1", "password2")
@@ -304,11 +305,13 @@ def save_score(request):
     return JsonResponse({"round": new_round(game, owner), "rewards": rewards})
 
 
-def leaders(game):
+def leaders(game, day=None):
+    scores = GameScore.objects.filter(game=game)
+    if day:
+        scores = scores.filter(played_at__date=day)
     order = [F("score").desc(), F("id").asc()]
     return (
-        GameScore.objects.filter(game=game)
-        .select_related("user", "user__profile", "guest")
+        scores.select_related("user", "user__profile", "guest")
         .annotate(
             rank=Window(
                 RowNumber(), partition_by=["user_id", "guest_id"], order_by=order
@@ -328,5 +331,54 @@ def top_scores(request):
             "snake_top_scores": leaders("snake"),
             "flappy_top_scores": leaders("flappy_bird"),
             "dinosaur_top_scores": leaders("dinosaur"),
+        },
+    )
+
+
+@require_GET
+def daily(request):
+    today = timezone.localdate()
+    game, target = challenge(today)
+    monday = today - timedelta(days=today.weekday())
+    awards = Award.objects.filter(code__startswith="daily:")
+    weekly = (
+        awards.filter(code__gte=f"daily:{monday}", code__lte=f"daily:{today}")
+        .values("user_id", "user__username")
+        .annotate(total=Count("id"), last=Max("earned"))
+        .order_by("-total", "last", "user_id")[:5]
+    )
+    days = set()
+    best = 0
+    if request.user.is_authenticated:
+        days = {
+            date.fromisoformat(code[6:])
+            for code in awards.filter(user=request.user).values_list("code", flat=True)
+        }
+        best = (
+            GameScore.objects.filter(
+                game=game, user=request.user, played_at__date=today
+            ).aggregate(best=Max("score"))["best"]
+            or 0
+        )
+    history = []
+    for i in range(1, 8):
+        day = today - timedelta(days=i)
+        past, goal = challenge(day)
+        history.append((day, TITLES[past], goal, day in days))
+    return render(
+        request,
+        "daily.html",
+        {
+            "game": game,
+            "name": TITLES[game],
+            "target": target,
+            "bonus": DAILY_XP,
+            "best": best,
+            "complete": today in days,
+            "streak": streak(days, today),
+            "history": history,
+            "today": today,
+            "daily_rows": leaders(game, today),
+            "weekly": weekly,
         },
     )

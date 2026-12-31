@@ -338,17 +338,111 @@ h1 {
   margin: 12vh auto;
   text-align: center;
 }
-.account details form{display:grid;gap:6px;background:var(--bg);padding:8px;border:1px solid var(--line);border-radius:16px}
-#preferences{width:44px;padding:0;border:none;background:transparent;color:var(--sub)}
-#preferences:hover{color:var(--accent)}
-#prefs label{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
-#prefs input{width:54px;text-transform:uppercase;text-align:center;accent-color:var(--accent);margin:0}
-#prefs input[type=range]{padding:0;width:45%}
-#prefs input[type=checkbox]{width:22px;height:22px}
-#prefs fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;margin:18px 0}
-#prefs p{font-size:14px}
-.reduce *, .reduce *:before,.reduce *:after{transition:none!important;scroll-behavior:auto!important}
-.reduce .card:hover,.reduce .actions button:hover{transform:none}
-.reduce .game{animation:none}
-@media(max-width:900px){nav{gap:10px}.bar{gap:10px}}
-@media(max-width:760px){#preferences{margin-left:auto}}
+.account details form {
+  display: grid;
+  gap: 6px;
+  background: var(--bg);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#preferences {
+  width: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sub);
+}
+#preferences:hover {
+  color: var(--accent);
+}
+#prefs label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0;
+}
+#prefs input {
+  width: 54px;
+  text-transform: uppercase;
+  text-align: center;
+  accent-color: var(--accent);
+  margin: 0;
+}
+#prefs input[type='range'] {
+  padding: 0;
+  width: 45%;
+}
+#prefs input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+}
+#prefs fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 18px 0;
+}
+#prefs p {
+  font-size: 14px;
+}
+.reduce *,
+.reduce *:before,
+.reduce *:after {
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.reduce .card:hover,
+.reduce .actions button:hover {
+  transform: none;
+}
+.reduce .game {
+  animation: none;
+}
+@media (max-width: 900px) {
+  nav {
+    gap: 10px;
+  }
+  .bar {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  #preferences {
+    margin-left: auto;
+  }
+}
+@media (max-width: 1040px) and (min-width: 761px) {
+  .bar,
+  nav {
+    gap: 12px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+  summary span {
+    max-width: 6ch;
+  }
+  .account .btn,
+  summary {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 480px) {
+  nav {
+    justify-content: space-between;
+    gap: 3px;
+  }
+  nav a {
+    gap: 4px;
+    font-size: 14px;
+  }
+  #preferences {
+    margin-left: 0;
+  }
+}
+@media (max-width: 370px) {
+  nav svg:not(#preferences svg) {
+    display: none;
+  }
+}

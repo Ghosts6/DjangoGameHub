@@ -94,4 +94,6 @@ li[aria-current] .who:after {
     margin: auto;
   }
 }
-.rank h2.neon:before{background:url('../img/neon.svg') center 45%/cover}
+.rank h2.neon:before {
+  background: url('../img/neon.svg') center 45% / cover;
+}

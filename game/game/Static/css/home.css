@@ -20,7 +20,13 @@
 }
 .hero:after {
   background:
-    linear-gradient(90deg, #0e1b1f 2%, #102223 28%, #102223db 35%, transparent 60%),
+    linear-gradient(
+      90deg,
+      #0e1b1f 2%,
+      #102223 28%,
+      #102223db 35%,
+      transparent 60%
+    ),
     linear-gradient(0deg, #08151d66, transparent 30%);
   border: 1px solid #ffffff17;
   border-radius: inherit;
@@ -256,5 +262,15 @@ input::placeholder {
     transform: none;
   }
 }
-.art.neon:not(.snake):before{inset:0;background:url('../img/neon.svg') center/cover}
-@media(min-width:1001px){.art{aspect-ratio:1.85}.art:not(.snake):before{inset:-42% 0}}
+.art.neon:not(.snake):before {
+  inset: 0;
+  background: url('../img/neon.svg') center/cover;
+}
+@media (min-width: 1001px) {
+  .art {
+    aspect-ratio: 1.85;
+  }
+  .art:not(.snake):before {
+    inset: -42% 0;
+  }
+}

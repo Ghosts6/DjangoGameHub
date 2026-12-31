@@ -72,4 +72,32 @@ def record(round_id, defaults):
             )
             if earned:
                 notifications.append(f"{name} +{points} XP")
+    day = result.played_at.date()
+    game, target = challenge(day)
+    if result.game == game and result.score >= target:
+        _, earned = Award.objects.get_or_create(
+            user=user, code=f"daily:{day}", defaults={"xp": DAILY_XP}
+        )
+        if earned:
+            notifications.append(f"Daily challenge +{DAILY_XP} XP")
     return True, notifications
+
+
+# Use the date of completion, independent of when the round was opened.
+ROTATION = (("snake", 25), ("neon", 60), ("dinosaur", 5), ("flappy_bird", 3))
+DAILY_XP = 75
+
+
+def challenge(day):
+    return ROTATION[day.toordinal() % len(ROTATION)]
+
+
+def streak(days, today):
+    from datetime import timedelta
+
+    cursor = today if today in days else today - timedelta(days=1)
+    count = 0
+    while cursor in days:
+        count += 1
+        cursor -= timedelta(days=1)
+    return count
