@@ -2,6 +2,26 @@
   const field = document.querySelector('.field');
   const dino = document.querySelector('.dino');
   const scoreboard = document.querySelector('#score');
+  const balloon = field.querySelector('.balloon');
+  const palettes = [
+    ['#f65353', '#fd9a34'],
+    ['#004e88', '#12c7c1'],
+    ['#683fbb', '#ff73a8'],
+    ['#008273', '#ffd046'],
+    ['#c42e69', '#6654d7'],
+    ['#15559a', '#fa5b47'],
+  ];
+  let previous;
+  function colorBalloon() {
+    // Change fabric only between passes, when the basket is offscreen.
+    const options = palettes.filter((pair) => pair !== previous);
+    previous = options[Math.floor(Math.random() * options.length)];
+    balloon.style.setProperty('--fabric', previous[0]);
+    balloon.style.setProperty('--stripe', previous[1]);
+  }
+  colorBalloon();
+  balloon.addEventListener('animationiteration', colorBalloon);
+
   let time = 0,
     score = 0,
     jumpTime = 0,

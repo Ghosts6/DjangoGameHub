@@ -103,6 +103,7 @@ function connectGame(start, action) {
 // beyond the right edge before the incoming one rises from the left.
 function runnerSky(field) {
   const sky = field.querySelector('.sky');
+  const dino = field.querySelector('.dino');
   const orbit = field.querySelector('.orbit');
   const sun = orbit.querySelector('.sun');
   const moon = orbit.querySelector('.moon');
@@ -115,6 +116,7 @@ function runnerSky(field) {
     const twilight = smooth(Math.max(0, (phase - 18) / 6));
     const darkness = night ? 1 - twilight : twilight;
     sky.style.opacity = darkness;
+    dino?.style.setProperty('--moonlight', darkness);
     field.classList.toggle('night', night);
 
     if (
