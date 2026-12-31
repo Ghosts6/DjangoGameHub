@@ -207,3 +207,15 @@ class HubTests(TestCase):
         self.assertContains(
             self.client.get("/top_scores/"), 'aria-current="true"', count=1
         )
+
+    def test_profile_privacy(self):
+        user = User.objects.create_user(self.name)
+        self.client.force_login(user)
+        self.submit(self.start_round(), 10)
+        self.assertContains(self.client.get("/profile/"), "Global #1")
+        url = f"/players/{user.pk}/"
+        self.assertEqual(Client().get(url).status_code, 404)
+        self.client.post("/profile/", {"avatar": "wave", "public": "on"})
+        self.assertContains(Client().get(url), "portrait wave")
+        self.client.post("/profile/", {"avatar": "ember"})
+        self.assertEqual(Client().get(url).status_code, 404)

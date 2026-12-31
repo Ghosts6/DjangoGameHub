@@ -1,8 +1,10 @@
 from django.urls import path
 
-from . import views
+from . import profiles, views
 
 urlpatterns = [
+    path("profile/", profiles.mine, name="profile"),
+    path("players/<int:pk>/", profiles.public, name="player"),
     path("", views.home, name="home"),
     path("register/", views.register, name="register"),
     path("login/", views.user_login, name="login"),

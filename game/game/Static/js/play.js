@@ -3,11 +3,14 @@ const replay = document.querySelector('#replay');
 const viewport = document.querySelector('.viewport');
 const startButton = document.querySelector('#start');
 const pauseButton = document.querySelector('#pause');
+let activeMs = 0;
+let since = 0;
 let playing = false;
 let started = false;
 let finished = false;
 
 function showResult(title, game, score) {
+  if (playing) activeMs += performance.now() - since;
   finished = true;
   playing = false;
   document.querySelector('#result').textContent = title;
@@ -27,6 +30,8 @@ resultDialog.addEventListener('cancel', (event) => {
 
 function setPlaying(value) {
   if (finished || value === playing) return;
+  if (value) since = performance.now();
+  else activeMs += performance.now() - since;
   playing = value;
   viewport.classList.toggle('running', playing);
   startButton.hidden = playing;

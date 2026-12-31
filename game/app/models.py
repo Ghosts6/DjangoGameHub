@@ -16,6 +16,8 @@ class GameScore(models.Model):
     game = models.CharField(max_length=100)
     score = models.IntegerField()
     round_id = models.UUIDField(unique=True, null=True, editable=False)
+    played_at = models.DateTimeField(null=True, db_index=True)
+    seconds = models.PositiveIntegerField(default=0)
 
     class Meta:
         indexes = [
@@ -33,3 +35,9 @@ class GameScore(models.Model):
 class DailyAIUsage(models.Model):
     day = models.DateField(primary_key=True)
     calls = models.PositiveIntegerField(default=0)
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    public = models.BooleanField(default=False)
+    avatar = models.CharField(max_length=20, default="sprout")

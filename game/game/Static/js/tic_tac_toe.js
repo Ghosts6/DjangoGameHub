@@ -25,6 +25,7 @@ function stopStopwatch() {
 
 //game logic
 
+const moves = [];
 let currentPlayer = 1;
 let cellState = [
   [0, 0, 0],
@@ -37,6 +38,7 @@ function cellClick(row, col) {
     return;
   }
 
+  moves.push(row * 3 + col);
   const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
   const svgSize = 80;
 
@@ -139,6 +141,8 @@ function endGame(winner) {
   if (winner) highlightWinningCells(winner);
   const result = winner ? 'Player ' + winner + ' wins!' : 'Draw!';
   document.querySelector('#turn').textContent = result;
+  activeMs = seconds * 1000;
+  saveScore('tic_tac', 0, replay, moves);
   showResult(result);
 }
 

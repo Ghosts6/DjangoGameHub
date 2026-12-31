@@ -39,7 +39,7 @@
 </dialog>
 {% endblock %}
 {% block scripts %}
-{% if round_token %}<script src="{% static 'js/scores.js' %}"></script>{% endif %}
+{% if round_token or match_token %}<script src="{% static 'js/scores.js' %}"></script>{% endif %}
 <script src="{% static 'js/play.js' %}"></script>
 {% block game_script %}{% endblock %}
 {% endblock %}

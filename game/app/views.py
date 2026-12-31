@@ -14,6 +14,7 @@ from django.db.models.functions import RowNumber
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -134,7 +135,9 @@ def play(request, game):
     if not owner:
         return redirect("home")
     if game == "tic_tac":
-        return render(request, "tic_tac_toe.html")
+        return render(
+            request, "tic_tac_toe.html", {"match_token": new_round(game, owner)}
+        )
     return render(
         request,
         SCORED_GAMES[game] + ".html",
@@ -182,6 +185,18 @@ def akinator(request):
     elif request.session.get("ai_guess") and answer == "guess_yes":
         request.session.pop("ai_history", None)
         request.session.pop("ai_guess", None)
+        match = request.session.pop("ai_match", None)
+        if match:
+            GameScore.objects.get_or_create(
+                round_id=match[0],
+                defaults={
+                    "game": "akinator",
+                    "user": request.user,
+                    "played_at": timezone.now(),
+                    "score": 0,
+                    "seconds": max(0, int(time.time() - match[1])),
+                },
+            )
         return JsonResponse({"success": True})
     elif answer in ai.ANSWERS and (answer == "guess_no") == request.session.get(
         "ai_guess"
@@ -208,9 +223,25 @@ def akinator(request):
     text = reply.removeprefix("GUESS:").strip()
     if not text:
         return JsonResponse({"error": "No response. Please retry."}, status=502)
+    if answer == "start_game":
+        request.session["ai_match"] = [str(uuid.uuid4()), time.time()]
     request.session["ai_history"] = [*history, {"role": "assistant", "content": reply}]
     request.session["ai_guess"] = is_guess
     return JsonResponse({"guess" if is_guess else "question": text})
+
+
+def completed_board(moves):
+    if not isinstance(moves, list) or not 5 <= len(moves) <= 9:
+        return False
+    cells = [None] * 9
+    lines = ("012", "345", "678", "036", "147", "258", "048", "246")
+    for turn, move in enumerate(moves):
+        if type(move) is not int or not 0 <= move < 9 or cells[move] is not None:
+            return False
+        cells[move] = turn % 2
+        if any(all(cells[int(i)] == turn % 2 for i in line) for line in lines):
+            return turn == len(moves) - 1
+    return len(moves) == 9
 
 
 @require_POST
@@ -224,7 +255,7 @@ def save_score(request):
     game, score, token = data.get("game"), data.get("score"), data.get("round")
     if (
         not isinstance(game, str)
-        or game not in SCORED_GAMES
+        or game not in {*SCORED_GAMES, "tic_tac"}
         or type(score) is not int
         or score < 0
         or not isinstance(token, str)
@@ -241,14 +272,26 @@ def save_score(request):
 
     # Reject impossible rates, allowing for clock skew and animation timing.
     elapsed = max(0, time.time() - started) + 1
-    if game == "snake":
+    if game == "tic_tac":
+        valid = score == 0 and completed_board(data.get("moves"))
+    elif game == "snake":
         valid = score % 5 == 0 and score <= elapsed * 70
     else:
         valid = score <= elapsed / 2
     if not valid:
         return JsonResponse({"error": "Implausible score."}, status=400)
+    seconds = data.get("seconds", 0)
+    if type(seconds) is not int or seconds < 0:
+        return JsonResponse({"error": "Invalid duration."}, status=400)
     _, created = GameScore.objects.get_or_create(
-        round_id=round_id, defaults={**owner, "game": game, "score": score}
+        round_id=round_id,
+        defaults={
+            **owner,
+            "game": game,
+            "score": score,
+            "played_at": timezone.now(),
+            "seconds": min(seconds, int(elapsed)),
+        },
     )
     if not created:
         return JsonResponse({"error": "Round already saved."}, status=409)
@@ -259,7 +302,7 @@ def leaders(game):
     order = [F("score").desc(), F("id").asc()]
     return (
         GameScore.objects.filter(game=game)
-        .select_related("user", "guest")
+        .select_related("user", "user__profile", "guest")
         .annotate(
             rank=Window(
                 RowNumber(), partition_by=["user_id", "guest_id"], order_by=order

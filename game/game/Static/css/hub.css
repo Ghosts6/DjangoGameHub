@@ -338,3 +338,4 @@ h1 {
   margin: 12vh auto;
   text-align: center;
 }
+.account details form{display:grid;gap:6px;background:var(--bg);padding:8px;border:1px solid var(--line);border-radius:16px}

@@ -1,5 +1,5 @@
 // A round can be recorded once. Wait for its replacement before restarting.
-async function saveScore(game, score, restart) {
+async function saveScore(game, score, restart, moves) {
     restart.disabled = true;
     const token = document.body.dataset.round;
     try {
@@ -9,7 +9,7 @@ async function saveScore(game, score, restart) {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
             },
-            body: JSON.stringify({game, score, round: token}),
+            body: JSON.stringify({game, score, moves, seconds: Math.floor(activeMs / 1000), round: token}),
             keepalive: true,
             signal: AbortSignal.timeout(10000)
         });

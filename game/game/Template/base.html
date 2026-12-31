@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{% static 'css/hub.css' %}">
   {% block styles %}{% endblock %}
 </head>
-<body{% if round_token %} data-round="{{ round_token }}"{% endif %}>
+<body{% if round_token or match_token %} data-round="{% firstof round_token match_token %}"{% endif %}>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
   <symbol id="pad" viewBox="0 0 24 24"><path d="M8 6h8c3 0 4 2 5 6s2 8-1 8c-2 0-4-4-6-4h-4c-2 0-4 4-6 4-3 0-2-4-1-8s2-6 5-6ZM6 11h4M8 9v4m7-1h.2M18 10h.2"/></symbol>
   <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v6c0 8-12 8-12 0ZM6 5H2c0 5 1 6 4 6m12-6h4c0 5-1 6-4 6m-6 4v5m-4 1h8"/></symbol>
@@ -31,7 +31,7 @@
     {% if not user.is_authenticated %}<a href="{% url 'home' %}#login" class="btn login"><svg><use href="#person"/></svg>Sign in</a>{% endif %}
     {% if user.is_authenticated or request.session.guest_id %}
     <details><summary><span>{{ user.username|default:"Guest" }}</span></summary>
-      <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Sign out</button></form>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}{% if user.is_authenticated %}<a class="btn" href="{% url 'profile' %}">My profile</a>{% endif %}<button>Sign out</button></form>
     </details>{% endif %}
   </div>
 </div></header>

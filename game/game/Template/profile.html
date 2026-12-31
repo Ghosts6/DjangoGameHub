@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ player.user.username }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/progress.css' %}">{% endblock %}
+{% block content %}
+<div class="identity">
+  <span class="portrait {{ player.avatar }}"></span>
+  <div><p class="eyebrow">Player profile</p><h1>{{ player.user.username }}</h1></div>
+  {% if owner %}<button id="customize" onclick="document.querySelector('#edit').showModal()">Edit profile</button>{% endif %}
+</div>
+{% if owner %}
+<dialog id="edit" aria-label="Edit profile">
+  <button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
+  <h2>Edit profile</h2>
+  <form method="post">{% csrf_token %}
+    <fieldset><legend>Choose an avatar</legend>
+      {% for avatar in avatars %}<label class="choice"><input type="radio" name="avatar" value="{{ avatar }}" {% if player.avatar == avatar %}checked{% endif %}><span class="portrait {{ avatar }}"></span>{{ avatar|title }}</label>{% endfor %}
+    </fieldset>
+    <label><input type="checkbox" name="public" {% if player.public %}checked{% endif %}> Public profile</label>
+    <p>Show your stats, badges and recent games to anyone with your link. Leaderboard names are always visible.</p>
+    <button class="primary">Save changes</button>
+  </form>
+</dialog>
+{% if player.public %}<a class="share" href="{% url 'player' player.user_id %}">View public profile ↗</a>{% endif %}
+{% endif %}
+<div class="numbers">
+  <div>Completed rounds<strong>{{ rounds }}</strong></div>
+  <div>Recorded playtime<strong>{{ duration }}</strong></div>
+</div>
+<div class="columns">
+<section><h2>Personal bests</h2>
+{% for name,score,rank in ranks %}<div class="stat">{{ name }} <small>Global #{{ rank }}</small><b>{{ score }}</b></div>{% empty %}<p>Finish a ranked game to set your first score.</p>{% endfor %}
+</section>
+<section><h2>Recent games</h2>
+{% for name,date,score in recent %}<div class="stat">{{ name }} <small>{{ date|date:"M j, H:i" }} UTC</small><b>{{ score }}</b></div>{% empty %}<p>Your next completed round will appear here.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}
