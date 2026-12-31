@@ -135,6 +135,14 @@
   background: transparent;
   color: var(--sub);
 }
+#motion-status {
+  color: var(--accent);
+  border-color: #bcfa6759;
+  background: #bcfa670d;
+}
+.game-tools:has(#view-result:not([hidden])) #motion-status {
+  display: none;
+}
 .minimize-icon,
 .game-focus #game-fullscreen svg {
   display: none;

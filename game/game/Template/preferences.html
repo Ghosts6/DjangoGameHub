@@ -5,7 +5,10 @@
   <form>
     <label>Sound effects <input type="range" name="effects" min="0" max="100"></label>
     <label>Music <input type="range" name="music" min="0" max="100"></label>
-    <label>Reduce motion <input type="checkbox" name="reduce"></label>
+    <div class="motion-setting">
+      <label>Reduce motion <input type="checkbox" name="reduce" aria-describedby="motion-help"></label>
+      <p id="motion-help">Limits animations across games, including Dino Run’s walking, wing flaps and balloon drift. Save to apply on this device.</p>
+    </div>
     <button type="button" id="fullscreen" hidden>Fullscreen</button>
     <fieldset><legend>Game keys</legend>
       <p>Choose one letter per action. Arrow keys and Space also work.</p>

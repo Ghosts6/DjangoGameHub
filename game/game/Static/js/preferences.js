@@ -5,6 +5,9 @@
   const storage = 'arcadePreferences';
   const defaults = { KeyA: 'A', KeyD: 'D', KeyW: 'W', KeyS: 'S', KeyP: 'P' };
   const names = Object.keys(defaults);
+  const settingsButton = document.querySelector('#preferences');
+  const motionStatus = document.querySelector('#motion-status');
+  const defaultTip = settingsButton.dataset.tip;
   const enableDino = document.querySelector('#enable-dino-motion');
   const music = document.querySelector('#music');
   const feedback = form.querySelector('[role=status]');
@@ -26,6 +29,14 @@
           .join('')),
     );
     document.documentElement.classList.toggle('reduce', prefs.reduce);
+    settingsButton.dataset.tip = prefs.reduce
+      ? 'Settings · Reduce motion on'
+      : defaultTip;
+    settingsButton.setAttribute(
+      'aria-label',
+      prefs.reduce ? 'Arcade settings, reduce motion on' : 'Arcade settings',
+    );
+    if (motionStatus) motionStatus.hidden = !prefs.reduce;
     if (enableDino) enableDino.hidden = !prefs.reduce;
     music.volume = prefs.music / 100;
     if (!music.volume) music.pause();
@@ -67,14 +78,21 @@
   document.addEventListener('visibilitychange', () =>
     document.hidden ? music.pause() : play(),
   );
-  document.querySelector('#preferences').onclick = () => {
+  function openSettings() {
     document.dispatchEvent(new Event('arcade-pause'));
     for (const key of [...names, 'music', 'effects'])
       fields[key].value = prefs[key];
     fields.reduce.checked = prefs.reduce;
     feedback.textContent = '';
     dialog.showModal();
-  };
+  }
+  settingsButton.onclick = openSettings;
+  if (motionStatus) {
+    motionStatus.onclick = () => {
+      openSettings();
+      fields.reduce.focus();
+    };
+  }
   dialog.querySelector('.close').onclick = () => dialog.close();
   form.onsubmit = (e) => {
     e.preventDefault();

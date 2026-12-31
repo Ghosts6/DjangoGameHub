@@ -279,6 +279,8 @@ class HubTests(TestCase):
             self.assertContains(page, 'id="game-fullscreen"')
             self.assertNotContains(page, "Close game and return to arcade")
             self.assertContains(page, 'class="minimize-icon"')
+            self.assertContains(page, 'id="motion-status"', count=1)
+            self.assertContains(page, 'aria-describedby="motion-help"')
             self.assertContains(page, 'id="gate"', count=int(game == "flappy_bird"))
             self.assertContains(page, 'aria-label="Close result"')
             if game == "tic_tac":

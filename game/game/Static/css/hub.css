@@ -469,6 +469,34 @@ h1 {
   background: transparent;
   color: var(--sub);
 }
+.reduce #preferences {
+  position: relative;
+  color: var(--accent);
+}
+.reduce #preferences::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.motion-setting {
+  margin: 14px 0;
+  padding: 8px 14px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.motion-setting:has(:checked) {
+  border-color: var(--accent);
+  background: #bcfa670b;
+}
+#prefs #motion-help {
+  margin: 4px 0 0;
+  color: var(--sub);
+}
 #preferences:hover {
   color: var(--accent);
 }
