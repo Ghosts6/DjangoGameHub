@@ -128,7 +128,7 @@ body {
     transform: translateY(0);
 }
 
-.user-dropdown-menu a {
+.user-dropdown-menu button {
     display: flex;
     align-items: center;
     padding: 12px 18px;
@@ -140,14 +140,14 @@ body {
     margin: 2px 0;
 }
 
-.user-dropdown-menu a:hover {
+.user-dropdown-menu button:hover {
     background-color: #007bff;
     color: white;
     transform: translateX(4px);
 }
 
 
-.user-dropdown-menu a[href*="logout"]::before {
+.user-dropdown-menu button::before {
     content: '↪';
     margin-right: 8px;
     font-size: 18px;
@@ -155,7 +155,7 @@ body {
     transition: transform 0.3s ease;
 }
 
-.user-dropdown-menu a[href*="logout"]:hover::before {
+.user-dropdown-menu button:hover::before {
     transform: rotate(180deg);
 }
 

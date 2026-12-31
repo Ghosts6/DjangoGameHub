@@ -22,14 +22,20 @@
                 <div class="user-dropdown">
                     <button class="username-display">Welcome, {{ user.username }}!</button>
                     <div class="user-dropdown-menu">
-                        <a href="{% url 'logout' %}">Logout</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Logout</button>
+                        </form>
                     </div>
                 </div>
             {% elif request.session.guest_id %}
                 <div class="user-dropdown">
                     <button class="username-display">Welcome, Guest!</button>
                     <div class="user-dropdown-menu">
-                        <a href="{% url 'logout' %}">Logout</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Logout</button>
+                        </form>
                     </div>
                 </div>
             {% else %}
@@ -55,7 +61,7 @@
                 <button type="submit" name="selected_game" value="tic_tac">Tic Tac Toe</button>
                 <button type="submit" name="selected_game" value="flappy_bird">Flappy Bird</button>
                 <button type="submit" name="selected_game" value="dinosaur">Dinosaur</button>
-                <button type="submit" name="selected_game" value="akinator">Akinator</button>
+                <button type="submit" name="selected_game" value="akinator">Akinator{% if not user.is_authenticated %} (sign in){% endif %}</button>
             </form>
             <div class="links-container">
                 <a href="{% url 'top_scores' %}" class="link-button">Top Scores</a>

@@ -94,8 +94,8 @@ function validateLoginForm() {
 
 function validateRegisterForm() {
     const usernameInput = registerForm.querySelector('[name=username]');
-    const passwordInput = registerForm.querySelector('[name=password]');
-    const confirmPasswordInput = registerForm.querySelector('[name=password_confirm]');
+    const passwordInput = registerForm.querySelector('[name=password1]');
+    const confirmPasswordInput = registerForm.querySelector('[name=password2]');
     let isValid = true;
 
     clearErrorMessage('register-username-error');
@@ -110,8 +110,8 @@ function validateRegisterForm() {
     if (passwordInput.value.trim() === '') {
         showErrorMessage('register-password-error', 'Password is required.');
         isValid = false;
-    } else if (passwordInput.value.length < 6) {
-        showErrorMessage('register-password-error', 'Password must be at least 6 characters long.');
+    } else if (passwordInput.value.length < 8) {
+        showErrorMessage('register-password-error', 'Password must be at least 8 characters long.');
         isValid = false;
     }
 

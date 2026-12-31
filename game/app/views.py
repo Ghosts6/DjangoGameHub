@@ -1,96 +1,88 @@
-from django.contrib.auth.hashers import make_password
-from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate, logout
-from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.decorators import login_required
-from .form import UserForm, GameScoreForm
-from .models import GameScore, Guest
-from django.http import JsonResponse
-from django.contrib import messages
-from django.contrib.auth.models import User
 import json
 import os
+
 import openai
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.forms import AuthenticationForm
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST, require_http_methods
 
+from .form import UserForm
+from .limits import limited
+from .models import GameScore, Guest
+
+
+@require_http_methods(["GET", "POST"])
 def register(request):
-    if request.method == 'POST':
-        form = UserForm(request.POST)
-        if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            if User.objects.filter(username=username).exists():
-                messages.error(request, 'Username already exists.')
-                return redirect('home')
-            if len(password) < 6:
-                messages.error(request, 'Password must be at least 6 characters long.')
-                return redirect('home')
-            user = form.save(commit=False)
-            user.password = make_password(password)
-            user.save()
-            login(request, user)
-            messages.success(request, f'Welcome, {username}!')
-            return redirect('home')
-        else:
-            for field in form.errors:
-                for error in form.errors[field]:
-                    messages.error(request, f'{field}: {error}')
-            return redirect('home')
+    if request.method == "GET":
+        return redirect("home")
+    if limited(request, "register", 5, 300):
+        return JsonResponse({"error": "Try registering again later."}, status=429)
+    form = UserForm(request.POST)
+    if form.is_valid():
+        user = form.save()
+        login(request, user)
+        messages.success(request, f"Welcome, {user.username}!")
     else:
-        form = UserForm()
-    return render(request, 'home.html', {'register_form': form, 'login_form': AuthenticationForm()})
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+    return redirect("home")
 
+
+@require_http_methods(["GET", "POST"])
 def user_login(request):
-    if request.method == 'POST':
-        form = AuthenticationForm(request, data=request.POST)
-        if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(username=username, password=password)
-            if user is not None:
-                login(request, user)
-                messages.success(request, f'Welcome back, {username}!')
-                return redirect('home')
-            else:
-                messages.error(request, 'Invalid username or password.')
-                return redirect('home')
-        else:
-            messages.error(request, 'Invalid username or password.')
-            return redirect('home')
+    if request.method == "GET":
+        return redirect("home")
+    if limited(request, "login", 10):
+        return JsonResponse({"error": "Try signing in again later."}, status=429)
+    form = AuthenticationForm(request, data=request.POST)
+    if form.is_valid():
+        user = form.get_user()
+        login(request, user)
+        messages.success(request, f"Welcome back, {user.username}!")
     else:
-        form = AuthenticationForm()
-    return render(request, 'home.html', {'login_form': form, 'register_form': UserForm()})
+        messages.error(request, "Invalid username or password.")
+    return redirect("home")
 
+
+@require_POST
 def user_logout(request):
-    if request.user.is_authenticated:
-        logout(request)
-    elif request.session.get('guest_id'):
-        del request.session['guest_id']
-    return redirect('home')
+    logout(request)
+    return redirect("home")
 
+
+GAMES = {
+    "snake": "Snake_Game",
+    "tic_tac": "Tic_Tac_Toe",
+    "flappy_bird": "Flappy_Bird",
+    "dinosaur": "Dinosaur_Game",
+    "akinator": "akinator",
+}
+
+
+@require_http_methods(["GET", "POST"])
 def home(request):
-    if request.method == 'POST':
-        game_name = request.POST.get('selected_game')
-        if not request.user.is_authenticated and not request.session.get('guest_id'):
-            if not request.session.session_key:
-                request.session.create()
-            guest_name = f'Guest-{os.urandom(4).hex()}'
-            guest = Guest.objects.create(guest_name=guest_name, session_key=request.session.session_key)
-            request.session['guest_id'] = guest.id
-        
-        if game_name == 'snake':
-            return redirect('Snake_Game')
-        elif game_name == 'tic_tac':
-            return redirect('Tic_Tac_Toe')
-        elif game_name == 'flappy_bird':
-            return redirect('Flappy_Bird')
-        elif game_name == 'dinosaur':
-            return redirect('Dinosaur_Game')
-        elif game_name == 'akinator':
-            return redirect('akinator')
+    if request.method == "POST":
+        selection = request.POST.get("selected_game")
+        if selection not in GAMES:
+            return JsonResponse({"error": "Unknown game."}, status=400)
+        if not request.user.is_authenticated and selection == "akinator":
+            messages.info(request, "Sign in to play Akinator.")
+            return redirect("home")
+        if not request.user.is_authenticated and not request.session.get("guest_id"):
+            if limited(request, "guest", 20):
+                return JsonResponse({"error": "Try again later."}, status=429)
+            guest = Guest.objects.create(guest_name=f"Guest-{os.urandom(4).hex()}")
+            request.session["guest_id"] = guest.pk
+        return redirect(GAMES[selection])
 
-    login_form = AuthenticationForm()
-    register_form = UserForm()
-    return render(request, 'home.html', {'login_form': login_form, 'register_form': register_form})
+    return render(request, "home.html", {
+        "login_form": AuthenticationForm(), "register_form": UserForm(),
+    })
+
 
 def Snake_Game(request):
     if not request.user.is_authenticated and not request.session.get('guest_id'):
