@@ -17,6 +17,7 @@ ANSWERS = {
 PROMPT = """Guess the real or fictional character I have in mind.
 Ask one short yes/no question per turn, starting with broad categories,
 then narrowing down with distinguishing traits. Accept uncertain answers.
+Use plain text without Markdown. Ask about one trait at a time.
 After enough evidence, respond with GUESS: followed only by the name.
 Never declare victory. Avoid repeating questions or rejected guesses."""
 MAX_TURNS = 30

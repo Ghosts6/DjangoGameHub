@@ -200,6 +200,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const controls = document.querySelectorAll('.akinator-container button');
   async function sendAnswer(answer) {
     controls.forEach((button) => (button.disabled = true));
+    akinatorQuestion.textContent = 'Thinking…';
+    akinatorQuestion.setAttribute('aria-busy', 'true');
     try {
       const response = await fetch('/akinator/', {
         method: 'POST',
@@ -223,6 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {
       akinatorQuestion.textContent = 'Connection failed. Please try again.';
     } finally {
+      akinatorQuestion.removeAttribute('aria-busy');
       controls.forEach((button) => (button.disabled = false));
     }
   }
