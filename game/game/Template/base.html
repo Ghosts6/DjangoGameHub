@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e0f14">
   <title>{% block title %}Arcade{% endblock %} · GameHub</title>
-  <link rel="icon" href="{% static 'img/arcade.svg' %}">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{% static 'img/gamehub-k.svg' %}">
   <link rel="stylesheet" href="{% static 'css/hub.css' %}">
+  <script defer src="{% static 'js/brand.js' %}"></script>
   {% block styles %}{% endblock %}
 </head>
 <body{% if round_token or match_token %} data-round="{% firstof round_token match_token %}"{% endif %}>
@@ -22,7 +23,16 @@
 </svg>
 <a href="#content" class="skip">Skip to content</a>
 <header><div class="wrap bar">
-  <a class="brand" data-tip="GameHub home" href="{% url 'home' %}"><img alt="" src="{% static 'img/arcade.svg' %}">GameHub</a>
+  <a class="brand" data-tip="GameHub home" href="{% url 'home' %}">
+    <span class="brand-mark" aria-hidden="true">
+      <span class="fifth-shadow"></span>
+      <span class="fourth-shadow"></span>
+      <span class="third-shadow"></span>
+      <span class="second-shadow"></span>
+      <span class="first-shadow"></span>
+      <span class="main-k-letter"></span>
+    </span>GameHub
+  </a>
   <nav aria-label="Main">
     <a href="{% url 'home' %}" data-tip="Browse all six games" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><svg><use href="#pad"/></svg>Arcade</a>
     <a href="{% url 'top_scores' %}" data-tip="Compare high scores" {% if request.resolver_match.url_name == 'top_scores' %}aria-current="page"{% endif %}><svg><use href="#cup"/></svg>Leaderboard</a>

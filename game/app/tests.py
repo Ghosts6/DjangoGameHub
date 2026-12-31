@@ -397,3 +397,13 @@ class HubTests(TestCase):
                 reply = self.answer("guess_no").json()
             self.assertEqual(reply, {"question": "Does the hero fly?"})
             self.assertEqual(ask.call_count, 1)
+
+    def test_shared_brand_uses_layered_k_and_svg_favicon(self):
+        for path in ("/", "/daily/", "/top_scores/"):
+            page = self.client.get(path)
+            self.assertContains(page, 'rel="icon" type="image/svg+xml"')
+            self.assertContains(page, "img/gamehub-k.svg")
+            self.assertContains(page, 'class="brand-mark" aria-hidden="true"')
+            self.assertContains(page, 'class="main-k-letter"', count=1)
+            self.assertContains(page, '-shadow"></span>', count=5)
+            self.assertContains(page, "js/brand.js")

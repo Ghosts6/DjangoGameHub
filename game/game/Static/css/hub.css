@@ -139,8 +139,64 @@ nav a,
   font-size: 26px;
   font-weight: 700;
 }
-.brand img {
-  width: 36px;
+.brand-mark {
+  --mark: url('../img/gamehub-k.svg');
+  position: relative;
+  width: 42px;
+  aspect-ratio: 1;
+  flex: none;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transform: perspective(180px) rotateX(-7deg) rotateY(12deg);
+}
+.brand-mark > span {
+  position: absolute;
+  inset: 0;
+}
+.main-k-letter {
+  background: var(--mark) center/contain no-repeat;
+}
+.brand-mark [class$='-shadow'] {
+  mask: var(--mark) center/contain no-repeat;
+  transform: translate3d(
+    calc(-0.42px * var(--layer)),
+    calc(0.42px * var(--layer)),
+    calc(-1px * var(--layer))
+  );
+}
+.first-shadow {
+  --layer: 1;
+  background: #8276aa;
+}
+.second-shadow {
+  --layer: 2;
+  background: #625c9a;
+}
+.third-shadow {
+  --layer: 3;
+  background: #494782;
+}
+.fourth-shadow {
+  --layer: 4;
+  background: #333364;
+}
+.fifth-shadow {
+  --layer: 5;
+  background: #242449;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .brand-mark {
+    transition: transform 260ms ease-out;
+  }
+  html:not(.reduce) .brand:is(:hover, :focus-visible) .brand-mark {
+    transform: perspective(180px) rotateX(var(--pitch, 12deg))
+      rotateY(var(--yaw, -24deg)) scale(1.1);
+    transition-duration: 100ms;
+  }
+  html:not(.reduce) .brand:active .brand-mark {
+    transform: perspective(180px) rotateY(-14deg) scale(0.91);
+    transition-duration: 55ms;
+  }
 }
 nav {
   gap: 32px;
@@ -278,8 +334,8 @@ dialog [role='alert'] {
     font-size: 22px;
     gap: 7px;
   }
-  .brand img {
-    width: 29px;
+  .brand-mark {
+    width: 34px;
   }
   nav {
     order: 3;
