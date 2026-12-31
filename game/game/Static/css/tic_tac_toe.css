@@ -1,311 +1,33 @@
-body {
-    margin: 0;
-    animation: movingColor 10s infinite;
-    background: linear-gradient(45deg, #a3d7ff, #ffb6d1, #c7b3ff);
-    background-size: 100% 100%;
-    background-attachment: fixed;
-    overflow: hidden;
+.play {
+  --width: min(475px, 60svh);
 }
-
-
-@keyframes movingColor {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
-    }
-}
-
-.container {
-    margin-top: 50px;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    padding: 50px;
-    background-color: rgba(163, 215, 255, 0.7);
-    border-radius: 20px;
-    border: 4px double #c7b3ff;
-    width: 500px;
-    height: 500px;
-    box-shadow: 0 0 30px rgba(199, 179, 255, 0.5);
-    backdrop-filter: blur(5px);
-    animation: containerPulse 2s infinite ease-in-out;
-}
-
-@keyframes containerPulse {
-    0% { box-shadow: 0 0 30px rgba(199, 179, 255, 0.5); }
-    50% { box-shadow: 0 0 50px rgba(199, 179, 255, 0.7); }
-    100% { box-shadow: 0 0 30px rgba(199, 179, 255, 0.5); }
-}
-
-#particles-js {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
-    z-index: -1;
-}
-
-.title-container h1 {
-    left: 45%;
-    top: 20%;
-    position: absolute;
-    color: #000000;
-    font-weight: bold;
-    margin-top: 0;
-}
-
-.clock,
-.logo {
-    position: absolute;
-    top: 20px;
-}
-
-.clock {
-    margin-top: 20px;
-    right: 20px;
-    font-size: 32px;
-    color: black;
-}
-
-.logo {
-    left: 20px;
-    width: 60px;
-    height: auto;
-}
-
 .game-board {
-    width: 100%;
-    height: 100%;
-    position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
-.game-board-division-back {
-    background-image: linear-gradient(133deg, #002aff, #ff006c);
-    width: 96%;
-    height: 96%;
-    position: absolute;
-    top: 50.55%;
-    left: 50%;
-    translate: -50% -50%;
-    z-index: 1;
-}
-.rows-main-cont {
-    position: absolute;
-    width: 100%;
-    height: 99%;
-    top: 0;
-    left: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    /* margin-top: 20px; */
-    z-index: 2;
-}
-.row1 {
-    justify-content: flex-start;
-}
-
-.row2 {
-    justify-content: center;
-    align-items: center;
-}
-
-.row3 {
-    justify-content: flex-end;
-}
-
 .cell {
-    flex: 1;
-    aspect-ratio: 1/1;
-    background-color: rgba(255, 255, 255, 0.9);
-    border: 2px solid #c7b3ff;
-    border-radius: 10px;
-    cursor: pointer;
-    margin-block: 5px;
-    margin-inline: 2.5px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    transform: scale(1);
-    box-shadow: 0 0 10px rgba(199, 179, 255, 0.3);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 16px;
 }
-
-.cell:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px rgba(199, 179, 255, 0.5);
-    background-color: rgba(255, 255, 255, 1);
-}
-
-.cell:active {
-    transform: scale(0.95);
-}
-
 .cell svg {
-    max-width: 100%;
-    max-height: 100%;
-    width: 70%;
-    height: 70%;
+  width: 60%;
+  height: 60%;
 }
-
-.cross line {
-    stroke-width: 10;
+.cell .circle {
+  stroke: none;
 }
-
-.game-over-popup {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    border: 3px double #00bfff;
-    background-color: rgba(255, 255, 255, 0.95);
-    padding: 30px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
-    animation: popupAppear 0.5s ease forwards;
-    backdrop-filter: blur(10px);
+.cell .cross {
+  stroke-width: 8;
 }
-
-@keyframes popupAppear {
-    0% {
-        transform: translate(-50%, -50%) scale(0);
-        opacity: 0;
-    }
-    70% {
-        transform: translate(-50%, -50%) scale(1.1);
-        opacity: 0.7;
-    }
-    100% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
-    }
+.cell.winning-cell {
+  background: #38315a;
+  border-color: #b897ff;
 }
-
-.buttons-container {
-    margin-top: 25px;
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-}
-
-.buttons-container button {
-    background-color: #00bfff;
-    color: #000;
-    border: none;
-    border-radius: 25px;
-    padding: 12px 25px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    transform: scale(1);
-    box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
-}
-
-.buttons-container button:hover {
-    background-color: #007acc;
-    color: #fff;
-    transform: scale(1.05);
-    box-shadow: 0 6px 20px rgba(0, 122, 204, 0.4);
-}
-
-.buttons-container button:active {
-    transform: scale(0.95);
-}
-
-.winning-cell {
-    background-color: #f0f0f0; 
-    border: 3px solid transparent;
-}
-
-.player1.winning-cell {
-    background-color: #1e6da3; 
-}
-
-.player2.winning-cell {
-    background-color: #992d2d; 
-}
-
-.winning-cell svg {
-    fill: #000;
-}
-
-@media (max-width: 768px) {
-    .container {
-        width: 80vw;
-        height: 80vw;
-        padding: 30px;
-    }
-
-    .title-container h1 {
-        font-size: 2.5em;
-        left: 50%;
-        transform: translateX(-50%);
-        top: 10%;
-        width: 100%;
-        text-align: center;
-    }
-}
-
-@media (max-width: 480px) {
-    body {
-        overflow: auto;
-    }
-
-    .container {
-        width: 90vw;
-        height: 90vw;
-        padding: 20px;
-        margin-top: 80px;
-    }
-
-    .title-container h1 {
-        font-size: 2em;
-        top: 5%;
-    }
-
-    .clock, .logo {
-        top: 10px;
-    }
-
-    .clock {
-        font-size: 24px;
-        right: 10px;
-    }
-
-    .logo {
-        width: 40px;
-        left: 10px;
-    }
-
-    .cell {
-        border-width: 1px;
-    }
-
-    .game-over-popup {
-        width: 80%;
-    }
-
-    .game-over-popup h2 {
-        font-size: 22px;
-    }
-
-    .game-over-popup p {
-        font-size: 16px;
-    }
-
-    .buttons-container button {
-        padding: 10px 20px;
-        font-size: 14px;
-    }
+#turn {
+  color: #7ee5ff;
+  font-size: 19px;
+  font-weight: 600;
+  margin: 16px auto;
 }

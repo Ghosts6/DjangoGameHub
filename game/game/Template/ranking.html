@@ -1,0 +1,17 @@
+<section class="rank">
+  <h2 class="{{ game }}">{{ name }}</h2>
+  <ol>
+    {% for row in rows %}
+    <li {% if row.user_id and row.user_id == user.pk or row.guest_id and row.guest_id == request.session.guest_id and not user.is_authenticated %}aria-current="true"{% endif %}>
+      <span class="place">{{ forloop.counter }}</span>
+      <span class="who">{% firstof row.user.username row.guest.guest_name 'Anonymous' %}</span>
+      <strong>{{ row.score }}</strong>
+    </li>
+    {% empty %}
+    <li class="invitation">No scores yet. Play the first round!</li>
+    {% endfor %}
+  </ol>
+  <form action="{% url 'home' %}" method="post">{% csrf_token %}
+    <button name="selected_game" value="{{ game }}">Play {{ name }} <svg><use href="#arrow"/></svg></button>
+  </form>
+</section>

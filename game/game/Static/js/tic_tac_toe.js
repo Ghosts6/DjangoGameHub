@@ -2,222 +2,193 @@ let timer;
 let seconds = 0;
 
 function updateStopwatch() {
-    seconds++;
-    const hours = Math.floor(seconds / 3600).toString().padStart(2, '0');
-    const minutes = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
-    const secs = (seconds % 60).toString().padStart(2, '0');
-    document.getElementById('clock').innerText = `${hours}:${minutes}:${secs}`;
+  seconds++;
+  const hours = Math.floor(seconds / 3600)
+    .toString()
+    .padStart(2, '0');
+  const minutes = Math.floor((seconds % 3600) / 60)
+    .toString()
+    .padStart(2, '0');
+  const secs = (seconds % 60).toString().padStart(2, '0');
+  document.getElementById('clock').innerText = `${hours}:${minutes}:${secs}`;
 }
 
 function startStopwatch() {
-    seconds = 0;
-    document.getElementById('clock').innerText = '00:00:00';
-    timer = setInterval(updateStopwatch, 1000);
+  seconds = 0;
+  document.getElementById('clock').innerText = '00:00:00';
+  timer = setInterval(updateStopwatch, 1000);
 }
 
 function stopStopwatch() {
-    clearInterval(timer);
+  clearInterval(timer);
 }
 
 //game logic
-let isGameRunning = true;
-let isGameOver = false;
+
 let currentPlayer = 1;
 let cellState = [
-    [0, 0, 0],
-    [0, 0, 0],
-    [0, 0, 0]
+  [0, 0, 0],
+  [0, 0, 0],
+  [0, 0, 0],
 ];
 
 function cellClick(row, col) {
-    if (cellState[row][col] !== 0) {
-        return;
-    }
+  if (finished || cellState[row][col] !== 0) {
+    return;
+  }
 
-    const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
-    const svgSize = 80;
+  const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+  const svgSize = 80;
 
-    if (currentPlayer === 1) {
-        cell.innerHTML = `<svg class="circle" viewBox="0 0 100 100" width="${svgSize}" height="${svgSize}">
-                            <circle cx="50" cy="50" r="40" fill="#3498db"></circle>
+  if (currentPlayer === 1) {
+    cell.innerHTML = `<svg class="circle" viewBox="0 0 100 100" width="${svgSize}" height="${svgSize}">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#7ee5ff" stroke-width="10"></circle>
                           </svg>`;
-        cellState[row][col] = 1;
-    } else {
-        cell.innerHTML = `<svg class="cross" viewBox="0 0 100 100" width="${svgSize}" height="${svgSize}">
-                            <line x1="10" y1="10" x2="90" y2="90" stroke="#e74c3c" stroke-width="8"></line>
-                            <line x1="90" y1="10" x2="10" y2="90" stroke="#e74c3c" stroke-width="8"></line>
+    cellState[row][col] = 1;
+  } else {
+    cell.innerHTML = `<svg class="cross" viewBox="0 0 100 100" width="${svgSize}" height="${svgSize}">
+                            <line x1="10" y1="10" x2="90" y2="90" stroke="#ff89c6" stroke-width="8"></line>
+                            <line x1="90" y1="10" x2="10" y2="90" stroke="#ff89c6" stroke-width="8"></line>
                           </svg>`;
-        cellState[row][col] = 2;
-    }
+    cellState[row][col] = 2;
+  }
 
-    currentPlayer = 3 - currentPlayer;
+  cell.setAttribute(
+    'aria-label',
+    cell.getAttribute('aria-label').replace('empty', currentPlayer === 1 ? 'O' : 'X'),
+  );
+  cell.setAttribute('aria-disabled', 'true');
+  currentPlayer = 3 - currentPlayer;
+  const turn = document.getElementById('turn');
+  turn.textContent = currentPlayer === 1 ? 'Player 1 · O to move' : 'Player 2 · X to move';
+  turn.style.color = currentPlayer === 1 ? '#7ee5ff' : '#ff89c6';
 
-    checkGameStatus();
+  checkGameStatus();
 }
 
-function checkGameStatus() {
+document.querySelectorAll('.cell').forEach((cell) => {
+  const row = parseInt(cell.getAttribute('data-row'));
+  const col = parseInt(cell.getAttribute('data-col'));
 
-}
-
-document.querySelectorAll('.cell').forEach(cell => {
-    const row = parseInt(cell.getAttribute('data-row'));
-    const col = parseInt(cell.getAttribute('data-col'));
-
-    cell.addEventListener('click', () => cellClick(row, col));
-
-    const cursorImage = (currentPlayer === 1) ? '{% static "img/cursor-up-left-svgrepo-com.svg"%}' : '{% static "img/cursor-up-left-svgrepo-com(1).svg"%}';
-    cell.style.cursor = `url(${cursorImage}), auto`;
+  cell.addEventListener('click', () => cellClick(row, col));
 });
 
 function checkForWinner() {
-    for (let i = 0; i < 3; i++) {
-        if (cellState[i][0] !== 0 && cellState[i][0] === cellState[i][1] && cellState[i][1] === cellState[i][2]) {
-            return cellState[i][0];
-        }
+  for (let i = 0; i < 3; i++) {
+    if (
+      cellState[i][0] !== 0 &&
+      cellState[i][0] === cellState[i][1] &&
+      cellState[i][1] === cellState[i][2]
+    ) {
+      return cellState[i][0];
     }
+  }
 
-    for (let i = 0; i < 3; i++) {
-        if (cellState[0][i] !== 0 && cellState[0][i] === cellState[1][i] && cellState[1][i] === cellState[2][i]) {
-            return cellState[0][i];
-        }
+  for (let i = 0; i < 3; i++) {
+    if (
+      cellState[0][i] !== 0 &&
+      cellState[0][i] === cellState[1][i] &&
+      cellState[1][i] === cellState[2][i]
+    ) {
+      return cellState[0][i];
     }
+  }
 
-    if (cellState[0][0] !== 0 && cellState[0][0] === cellState[1][1] && cellState[1][1] === cellState[2][2]) {
-        return cellState[0][0];
-    }
+  if (
+    cellState[0][0] !== 0 &&
+    cellState[0][0] === cellState[1][1] &&
+    cellState[1][1] === cellState[2][2]
+  ) {
+    return cellState[0][0];
+  }
 
-    if (cellState[0][2] !== 0 && cellState[0][2] === cellState[1][1] && cellState[1][1] === cellState[2][0]) {
-        return cellState[0][2];
-    }
+  if (
+    cellState[0][2] !== 0 &&
+    cellState[0][2] === cellState[1][1] &&
+    cellState[1][1] === cellState[2][0]
+  ) {
+    return cellState[0][2];
+  }
 
-    return 0;
+  return 0;
 }
 
 function checkForDraw() {
-    for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 3; j++) {
-            if (cellState[i][j] === 0) {
-                return false; 
-            }
-        }
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      if (cellState[i][j] === 0) {
+        return false;
+      }
     }
-    return true;
+  }
+  return true;
 }
 
-
 function checkGameStatus() {
-    const winner = checkForWinner();
+  const winner = checkForWinner();
 
-    if (winner !== 0) {
-        endGame(winner);
-    } else if (checkForDraw()) {
-        endGame(0);
-    }
+  if (winner !== 0) {
+    endGame(winner);
+  } else if (checkForDraw()) {
+    endGame(0);
+  }
 }
 
 function endGame(winner) {
-    stopStopwatch();
-    const gameOverPopup = document.createElement('div');
-    gameOverPopup.className = 'game-over-popup';
-
-    const gameOverMessage = document.createElement('p');
-    if (winner === 0) {
-        gameOverMessage.innerText = 'It\'s a draw!';
-    } else {
-        gameOverMessage.innerText = `Player ${winner} wins!`;
-        highlightWinningCells(winner);
-    }
-    gameOverPopup.appendChild(gameOverMessage);
-
-    const buttonsContainer = document.createElement('div');
-    buttonsContainer.className = 'buttons-container';
-
-    const homeButton = document.createElement('button');
-    homeButton.innerText = 'Home';
-    homeButton.addEventListener('click', () => {
-        window.location.href = '/';
-    });
-
-    const playAgainButton = document.createElement('button');
-    playAgainButton.innerText = 'Play Again';
-    playAgainButton.addEventListener('click', () => {
-        resetGame();
-        removeWinningLines();
-        document.body.removeChild(gameOverPopup);
-        startStopwatch();
-    });
-
-    const topScoreButton = document.createElement('button');
-    topScoreButton.innerText = 'Top Score';
-    topScoreButton.addEventListener('click', () => {
-        window.location.href = '/top_scores/';
-    });
-
-    buttonsContainer.appendChild(homeButton);
-    buttonsContainer.appendChild(playAgainButton);
-    buttonsContainer.appendChild(topScoreButton);
-
-    gameOverPopup.appendChild(buttonsContainer);
-
-    document.body.appendChild(gameOverPopup);
-    isGameRunning = false;
-    isGameOver = true;
+  stopStopwatch();
+  if (winner) highlightWinningCells(winner);
+  const result = winner ? 'Player ' + winner + ' wins!' : 'Draw!';
+  document.querySelector('#turn').textContent = result;
+  showResult(result);
 }
 
 function highlightWinningCells(winner) {
-    let winningCells = [];
+  let winningCells = [];
 
-    for (let i = 0; i < 3; i++) {
-        if (cellState[i][0] === winner && cellState[i][1] === winner && cellState[i][2] === winner) {
-            winningCells = [[i, 0], [i, 1], [i, 2]];
-        }
+  for (let i = 0; i < 3; i++) {
+    if (cellState[i][0] === winner && cellState[i][1] === winner && cellState[i][2] === winner) {
+      winningCells = [
+        [i, 0],
+        [i, 1],
+        [i, 2],
+      ];
     }
+  }
 
-    for (let i = 0; i < 3; i++) {
-        if (cellState[0][i] === winner && cellState[1][i] === winner && cellState[2][i] === winner) {
-            winningCells = [[0, i], [1, i], [2, i]];
-        }
+  for (let i = 0; i < 3; i++) {
+    if (cellState[0][i] === winner && cellState[1][i] === winner && cellState[2][i] === winner) {
+      winningCells = [
+        [0, i],
+        [1, i],
+        [2, i],
+      ];
     }
+  }
 
-    if (cellState[0][0] === winner && cellState[1][1] === winner && cellState[2][2] === winner) {
-        winningCells = [[0, 0], [1, 1], [2, 2]];
-    }
+  if (cellState[0][0] === winner && cellState[1][1] === winner && cellState[2][2] === winner) {
+    winningCells = [
+      [0, 0],
+      [1, 1],
+      [2, 2],
+    ];
+  }
 
-    if (cellState[0][2] === winner && cellState[1][1] === winner && cellState[2][0] === winner) {
-        winningCells = [[0, 2], [1, 1], [2, 0]];
-    }
+  if (cellState[0][2] === winner && cellState[1][1] === winner && cellState[2][0] === winner) {
+    winningCells = [
+      [0, 2],
+      [1, 1],
+      [2, 0],
+    ];
+  }
 
-    for (const [row, col] of winningCells) {
-        const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
-        drawLineOnCell(cell, winner);
-    }
+  for (const [row, col] of winningCells) {
+    const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+    drawLineOnCell(cell, winner);
+  }
 }
 
 function drawLineOnCell(cell, winner) {
-    cell.classList.add('winning-cell', (winner === 1) ? 'player1' : 'player2');
-}
-
-function removeWinningLines() {
-    document.querySelectorAll('.cell').forEach(cell => {
-        cell.classList.remove('winning-cell', 'player1', 'player2');
-    });
-}
-
-function resetGame() {
-
-    isGameRunning = true;
-    isGameOver = false;
-    currentPlayer = 1;
-
-    cellState = [
-        [0, 0, 0],
-        [0, 0, 0],
-        [0, 0, 0]
-    ];
-
-    document.querySelectorAll('.cell').forEach(cell => {
-        cell.innerHTML = '';
-    });
+  cell.classList.add('winning-cell', winner === 1 ? 'player1' : 'player2');
 }
 
 startStopwatch();
