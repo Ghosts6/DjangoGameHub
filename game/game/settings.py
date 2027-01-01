@@ -135,3 +135,6 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "").strip()
 AI_DAILY_LIMIT = int(os.getenv("AI_DAILY_LIMIT", "0"))
 
 DEVELOPER_URL = os.getenv("DEVELOPER_URL", "").strip()
+DEVELOPER_NAME = os.getenv("DEVELOPER_NAME", "").strip()
+PORTFOLIO_URL = os.getenv("PORTFOLIO_URL", "").strip()
+GITHUB_PAGES_URL = os.getenv("GITHUB_PAGES_URL", "").strip()

@@ -1,6 +1,8 @@
+import json
 import secrets
 from ipaddress import IPv6Address
 from unittest.mock import patch
+from xml.etree.ElementTree import fromstring
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
@@ -430,3 +432,47 @@ class HubTests(TestCase):
             self.assertContains(page, 'class="main-k-letter"', count=1)
             self.assertContains(page, '-shadow"></span>', count=5)
             self.assertContains(page, "js/brand.js")
+
+    def test_search_metadata_credits_author_and_escapes_json(self):
+        root = f"https://{self.name}.test/"
+        github = root + self.name
+        pages = root + "pages/"
+        author = 'Developer </script><script>alert("test")</script>'
+        with self.settings(
+            DEVELOPER_NAME=author,
+            PORTFOLIO_URL=root,
+            DEVELOPER_URL=github,
+            GITHUB_PAGES_URL=pages,
+        ):
+            page = self.client.get("/?ref=share", secure=True)
+        self.assertNotContains(page, author)
+        for link in (github, root, pages):
+            self.assertContains(page, f'href="{link}"')
+        data = page.content.decode().split('type="application/ld+json">')[1]
+        site = json.loads(data.split("</script>")[0])
+        self.assertEqual(site["author"]["name"], author)
+        self.assertEqual(site["author"]["alternateName"], self.name)
+        self.assertEqual(site["author"]["sameAs"], [github, pages])
+        self.assertEqual(site["url"], page.wsgi_request.build_absolute_uri("/"))
+
+    def test_public_search_pages_and_sitemap(self):
+        robots = self.client.get("/robots.txt", secure=True)
+        absolute = robots.wsgi_request.build_absolute_uri
+        self.assertContains(robots, "Sitemap: " + absolute("/sitemap.xml"))
+        sitemap = self.client.get("/sitemap.xml", secure=True)
+        paths = ["/", "/daily/", "/top_scores/"]
+        self.assertCountEqual(
+            [el.text for el in fromstring(sitemap.content).findall(".//{*}loc")],
+            [absolute(path) for path in paths],
+        )
+        for path in paths:
+            page = self.client.get(path + "?ref=share", secure=True)
+            self.assertContains(page, f'rel="canonical" href="{absolute(path)}"')
+            self.assertContains(page, 'property="og:image" content="https://')
+            self.assertContains(page, 'name="description"', count=1)
+            self.assertNotContains(page, "noindex")
+        self.client.force_login(User.objects.create_user(self.name))
+        for path in ("/profile/", "/snake/"):
+            page = self.client.get(path)
+            self.assertContains(page, 'name="robots" content="noindex"')
+            self.assertNotContains(page, 'rel="canonical"')

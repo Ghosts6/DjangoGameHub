@@ -5,7 +5,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e0f14">
+  {% if seo_title %}
+  <title>{{ seo_title }}</title>
+  <meta name="description" content="{{ description }}">
+  {% if developer_name %}<meta name="author" content="{{ developer_name }}">{% endif %}
+  {% if portfolio_url %}<link rel="author" href="{{ portfolio_url }}">{% endif %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GameHub">
+  <meta property="og:title" content="{{ seo_title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ preview }}">
+  <meta property="og:image:alt" content="GameHub's Snake game">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo_title }}">
+  <meta name="twitter:description" content="{{ description }}">
+  <meta name="twitter:image" content="{{ preview }}">
+  {% if website_json %}<script type="application/ld+json">{{ website_json|safe }}</script>{% endif %}
+  {% else %}
   <title>{% block title %}Arcade{% endblock %} · GameHub</title>
+  <meta name="robots" content="noindex">
+  {% endif %}
   <link rel="icon" type="image/svg+xml" sizes="any" href="{% static 'img/gamehub-k.svg' %}">
   <link rel="stylesheet" href="{% static 'css/hub.css' %}">
   <script defer src="{% static 'js/brand.js' %}"></script>
@@ -53,7 +74,10 @@
 </main>
 <footer><div class="wrap">
   <span>© {% now "Y" %} GameHub</span>
-  {% if developer_url %}<span>Developed by <a href="{{ developer_url }}" target="_blank" rel="noopener noreferrer">{{ developer_url|cut:"https://" }} ↗</a></span>{% endif %}
+  {% if developer_name %}<span>Developed by {{ developer_name }}</span>{% endif %}
+  {% if portfolio_url %}<a href="{{ portfolio_url }}" rel="author">Portfolio ↗</a>{% endif %}
+  {% if developer_url %}<a href="{{ developer_url }}">GitHub · {{ github_handle }} ↗</a>{% endif %}
+  {% if pages_url %}<a href="{{ pages_url }}">GitHub Pages ↗</a>{% endif %}
   <a href="#content">Back to top ↑</a>
 </div></footer>
 <div role="tooltip" id="header-tip" hidden></div>
