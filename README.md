@@ -4,7 +4,7 @@ Play six browser games with a keyboard, mouse or touchscreen. Jump into five gam
 
 ## Demo
 
-[Full demo](Doc/Demo/GameHub.mp4)
+[demo.mp4](https://github.com/user-attachments/assets/22a7bf9c-627d-4419-9b2e-2ad8a34045d6)
 
 The walkthrough starts with account creation and gameplay across all six games. At **2:16**, the Legacy title card introduces the original silent recording. If GitHub doesn't show a player, choose **Download raw file** to watch the MP4.
 
