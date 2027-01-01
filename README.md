@@ -2,9 +2,9 @@
 
 Play six browser games with a keyboard, mouse or touchscreen. Jump into five games as a guest, or sign in to play Akinator, earn XP and track your best runs.
 
-**[Full demo · 4:36](Doc/Demo/GameHub.mp4)** · [One-minute highlights](Doc/Demo/Highlights.mp4) · [Run locally](#run-locally)
+## Demo
 
-[![GameHub arcade showing the featured Snake game. Open the full demo.](Doc/Demo/Arcade.webp)](Doc/Demo/GameHub.mp4)
+[Full demo](Doc/Demo/GameHub.mp4)
 
 The walkthrough starts with account creation and gameplay across all six games. At **2:16**, the Legacy title card introduces the original silent recording. If GitHub doesn't show a player, choose **Download raw file** to watch the MP4.
 
