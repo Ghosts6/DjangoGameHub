@@ -15,7 +15,7 @@ The walkthrough starts with account creation and gameplay across all six games. 
 - **Dino Run** — Jump over cacti and low birds as the desert speeds up through day and night. High birds and balloons are scenery.
 - **Flappy Bird** — Tap or press Space to fly through gates. Each gate earns one point. Occasional gold coins add two points. Speed rises with time and score, and the gates get steeper.
 - **Tic-Tac-Toe** — Two local players take turns on the same device.
-- **Akinator** — Sign in and answer questions about a character. The opening and selected game roster clues run locally. Other branches use the configured OpenAI model.
+- **Akinator** — Sign in and answer questions about a character. Each round starts with a varied local question. The configured OpenAI model chooses every follow-up and guess from your answers.
 
 ## Player features
 
@@ -62,6 +62,6 @@ Open the local URL printed by Django. To run the tests, stop the development ser
 
 ### Optional settings
 
-- **Akinator** requires `OPENAI_API_KEY`, a compatible Chat Completions model in `OPENAI_MODEL` and a positive `AI_DAILY_LIMIT`. Sign in to play. The daily limit counts model requests across all players, including failed attempts. Local questions use no API quota. A request limit does not cap spending.
+- **Akinator** requires `OPENAI_API_KEY`, a compatible Chat Completions model in `OPENAI_MODEL` and a positive `AI_DAILY_LIMIT`. Sign in to play. The daily limit counts model requests across all players, including failed attempts. The opening question uses no API quota. A request limit does not cap spending.
 - **Footer** accepts a public HTTPS GitHub profile URL in `DEVELOPER_URL`.
 - **Django admin** is available locally after you run `python manage.py createsuperuser` from the `game` directory.

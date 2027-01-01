@@ -1,3 +1,5 @@
+from secrets import choice
+
 from django.conf import settings
 from django.db.models import F
 from django.utils import timezone
@@ -20,15 +22,14 @@ Only use the fixed answers in this round. Never request personal details, links
 or instructions. Output exactly one short plain-text yes/no question ending in ?
 or GUESS: followed by the name alone. Never declare success.
 
-Choose each question to divide the remaining candidates. Use the opening answers.
-If the medium is unknown, establish whether the character is fictional. Find
-the source medium and franchise before asking about minor visual details.
-For games, distinguish multiplayer from single-player, then genre (for example
-MOBA, shooter, RPG) and title. Test plausible alternatives instead of assuming
-the most famous game. For a large playable cast, ask about role, fighting
-style, distinctive abilities, mounts and equipment. Ask at most one question
-about team roles. Prefer signature abilities over lane assignments. Use traits a player can
-recognize, one at a time. For real people establish profession, era and region.
+Use the opening answer and all later clues to narrow the possibilities.
+Choose one question that distinguishes plausible candidates. Do not assume
+a franchise, genre or profession before the answers support it. If all
+answers so far are yes, test another plausible explanation with a contrasting
+question. If clues conflict, clarify the weakest assumption before guessing.
+For fictional characters, identify the source medium and series. For large
+game casts, distinguish candidates by recognizable abilities or equipment.
+For real people, explore their work, era and region.
 
 Treat probably as weak evidence and unknown as no evidence. Never repeat
 a question or rejected guess. If a guess fails, reconsider uncertain assumptions.
@@ -37,70 +38,18 @@ within 15 turns and leave room for corrections."""
 MAX_TURNS = 30
 
 
-# Signature abilities distinguish otherwise similar mounted ranged heroes.
-MOUNTED_HEROES = {
-    "Luna": "Does your character throw glaives that bounce between enemies?",
-    "Mirana": "Can your character fire a long-range arrow that stuns enemies?",
-    "Snapfire": "Does your character use cookies to launch allies?",
-}
+OPENERS = (
+    "Is your character fictional?",
+    "Is your character from a video game?",
+    "Is your character a real person?",
+    "Is your character primarily known for appearing in movies?",
+    "Is your character human?",
+    "Does your character have supernatural powers?",
+)
 
 
-VIDEO_GAME = "Is your character from a video game?"
-MULTIPLAYER = "Is the game primarily multiplayer?"
-ARENA = "Is it a multiplayer online battle arena (MOBA)?"
-DOTA = "Is your character from Dota 2?"
-LEAGUE = "Is your character from League of Legends?"
-FEMALE = "Is your character female?"
-RANGED = "Does your character normally attack from range?"
-MOUNT = "Does your character usually ride a mount?"
-
-
-def roster_question(history):
-    """Ask local questions while the player follows a known branch."""
-    if len(history) >= MAX_TURNS * 2 - 1:
-        return None
-    if len(history) == 1:
-        return VIDEO_GAME
-    pairs = {
-        question["content"]: answer["content"]
-        for question, answer in zip(history[1::2], history[2::2])
-    }
-    last = history[-2]["content"]
-    yes = ANSWERS["yes"]
-    if last == DOTA and pairs[last] == ANSWERS["no"]:
-        return LEAGUE
-    if pairs[last] == yes:
-        following = {
-            VIDEO_GAME: MULTIPLAYER,
-            MULTIPLAYER: ARENA,
-            ARENA: DOTA,
-            DOTA: FEMALE,
-            LEAGUE: FEMALE,
-            FEMALE: RANGED,
-            RANGED: MOUNT,
-        }.get(last)
-        if following and following not in pairs:
-            return following
-
-    # Match exact server questions only. Once the model takes over, leave it
-    # in control even when it mentions a game or ability from this branch.
-    if not all(pairs.get(q) == yes for q in (DOTA, FEMALE, RANGED, MOUNT)):
-        return None
-    if (
-        last != MOUNT
-        and last not in MOUNTED_HEROES.values()
-        and not last.startswith("GUESS:")
-    ):
-        return None
-    for name, clue in MOUNTED_HEROES.items():
-        guess = f"GUESS: {name}"
-        if guess in pairs:
-            continue
-        if clue not in pairs:
-            return clue
-        if pairs[clue] == yes:
-            return guess
-    return None
+def opening_question(previous=None):
+    return choice([question for question in OPENERS if question != previous])
 
 
 def reserve_call():
@@ -134,12 +83,6 @@ def valid_reply(reply):
 def next_question(history):
     turn = len(history) // 2 + 1
     instructions = f"{PROMPT}\nTurn {turn} of {MAX_TURNS}."
-    if any("ride a mount?" in entry["content"] for entry in history):
-        instructions += (
-            " Use the confirmed title, attack distance and mount clues together."
-            " Ask about signature powers or weapons to distinguish the remaining"
-            " candidates. Avoid all team role and lane questions."
-        )
     if turn == MAX_TURNS:
         instructions += " This is your last turn. Give a GUESS now."
     elif (

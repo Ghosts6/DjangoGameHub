@@ -376,52 +376,52 @@ class HubTests(TestCase):
             self.assertNotContains(self.client.get("/"), "javascript:void")
 
     @patch("app.akinator.next_question")
-    def test_roster_questions_use_confirmed_game_and_save_calls(self, ask):
+    def test_restarting_varies_the_free_opening_question(self, ask):
         self.client.force_login(User.objects.create_user(self.name))
-        ask.return_value = "Does your hero use a bow?"
         with self.settings(
             OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1
         ):
-            self.answer("start_game")
-            for word in ("multiplayer", "MOBA", "Dota 2"):
-                self.assertIn(word, self.answer("yes").json()["question"])
-            self.assertIn("League of Legends", self.answer("no").json()["question"])
-            self.assertIn("bow", self.answer("no").json()["question"])
-            self.assertEqual(ask.call_count, 1)
-            self.assertEqual(len(ask.call_args.args[0]), 11)
-            self.assertEqual(self.answer("no").status_code, 429)
-
-    @patch("app.akinator.next_question")
-    def test_mounted_heroes_accept_rejections_and_resume_ai(self, ask):
-        self.client.force_login(User.objects.create_user(self.name))
-        ask.side_effect = [
-            "Does the hero fly?",
-        ]
-        with self.settings(
-            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=3
-        ):
-            self.answer("start_game")
-            for word in (
-                "multiplayer",
-                "MOBA",
-                "Dota 2",
-                "female",
-                "range",
-                "mount",
-                "glaives",
-            ):
-                self.assertIn(word, self.answer("yes").json()["question"])
-            self.assertEqual(self.answer("yes").json(), {"guess": "Luna"})
-            self.assertTrue(self.answer("guess_yes").json()["success"])
+            previous = None
+            for _ in range(6):
+                opener = self.answer("start_game").json()["question"]
+                self.assertNotEqual(previous, opener)
+                previous = opener
             ask.assert_not_called()
-            self.answer("start_game")
-            for _ in range(7):
-                self.answer("yes")
-            for name in ("Luna", "Mirana", "Snapfire"):
-                self.assertEqual(self.answer("yes").json(), {"guess": name})
-                reply = self.answer("guess_no").json()
-            self.assertEqual(reply, {"question": "Does the hero fly?"})
-            self.assertEqual(ask.call_count, 1)
+
+    @patch(
+        "app.akinator.opening_question",
+        return_value="Is your character from a video game?",
+    )
+    @patch("app.akinator.next_question")
+    def test_all_yes_uses_the_model_for_every_followup_and_guess(self, ask, opening):
+        self.client.force_login(User.objects.create_user(self.name))
+        questions = [
+            "Is the game primarily multiplayer?",
+            "Is it a multiplayer online battle arena (MOBA)?",
+            "Is your character from Dota 2?",
+            "Is your character female?",
+            "Does your character normally attack from range?",
+            "Does your character usually ride a mount?",
+            "Does your character throw glaives that bounce between enemies?",
+        ]
+        ask.side_effect = [*questions, "GUESS: Model choice"]
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=8
+        ):
+            self.assertEqual(
+                self.answer("start_game").json(), {"question": opening.return_value}
+            )
+            for question in questions:
+                self.assertEqual(self.answer("yes").json(), {"question": question})
+            self.assertEqual(self.answer("yes").json(), {"guess": "Model choice"})
+            self.assertEqual(ask.call_count, 8)
+            history = ask.call_args.args[0]
+            self.assertEqual(
+                [m["content"] for m in history[1::2]],
+                [opening.return_value, *questions],
+            )
+            self.assertEqual([m["content"] for m in history[2::2]], ["Yes"] * 8)
+            self.assertEqual(self.answer("guess_no").status_code, 429)
 
     def test_shared_brand_uses_layered_k_and_svg_favicon(self):
         for path in ("/", "/daily/", "/top_scores/"):

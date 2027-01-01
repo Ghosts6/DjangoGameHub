@@ -235,8 +235,10 @@ def akinator(request):
             status=429,
             headers={"Retry-After": "60"},
         )
-    reply = ai.roster_question(history)
-    if reply is None:
+    if answer == "start_game":
+        reply = ai.opening_question(request.session.get("ai_opener"))
+        request.session["ai_opener"] = reply
+    else:
         if not ai.reserve_call():
             return JsonResponse(
                 {"error": "Daily game budget reached. Try again after midnight UTC."},
