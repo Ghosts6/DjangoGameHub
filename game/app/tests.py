@@ -1,10 +1,12 @@
 import secrets
+from ipaddress import IPv6Address
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import Client, TestCase, override_settings
+from django.test import Client, RequestFactory, TestCase, override_settings
 
+from .limits import limited
 from .models import GameScore, Guest
 
 
@@ -41,6 +43,23 @@ class HubTests(TestCase):
             "/register/", dict(username=self.name, password1=short, password2=short)
         )
         self.assertFalse(User.objects.exists())
+
+    @override_settings(TRUST_PROXY_IP=False)
+    def test_rate_limits_require_explicit_proxy_trust(self):
+        factory = RequestFactory()
+        first = factory.get("/", HTTP_X_REAL_IP=str(IPv6Address(1)))
+        second = factory.get("/", HTTP_X_REAL_IP=str(IPv6Address(2)))
+        self.assertFalse(limited(first, "plain", 1))
+        self.assertTrue(limited(second, "plain", 1))
+        with self.settings(TRUST_PROXY_IP=True):
+            first = factory.get("/", HTTP_X_REAL_IP="invalid")
+            second = factory.get("/")
+            self.assertFalse(limited(first, "invalid", 1))
+            self.assertTrue(limited(second, "invalid", 1))
+            for n in (1, 2):
+                visitor = factory.get("/", HTTP_X_REAL_IP=str(IPv6Address(n)))
+                self.assertFalse(limited(visitor, "proxy", 1))
+                self.assertTrue(limited(visitor, "proxy", 1))
 
     def test_login_throttle(self):
         for _ in range(10):

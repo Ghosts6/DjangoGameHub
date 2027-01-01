@@ -19,6 +19,7 @@ ALLOWED_HOSTS = [
 
 # Local HTTP is supported only when explicitly requested.
 SECURE_SSL_REDIRECT = os.getenv("REQUIRE_HTTPS", str(not DEBUG)).lower() not in ("false", "0")
+TRUST_PROXY_IP = os.getenv("TRUST_PROXY_IP") == "1"
 SESSION_COOKIE_SECURE = SECURE_SSL_REDIRECT
 CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT
 
