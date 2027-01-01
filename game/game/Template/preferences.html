@@ -1,0 +1,41 @@
+{% load static %}
+<dialog id="prefs" aria-labelledby="settings-title">
+  <button class="close" aria-label="Close settings">×</button>
+  <h2 id="settings-title">Arcade settings</h2>
+  <form>
+    <label>Sound effects <input type="range" name="effects" min="0" max="100"></label>
+    <label>Music <input type="range" name="music" min="0" max="100"></label>
+    <div class="motion-setting">
+      <label>Reduce motion <input type="checkbox" name="reduce" aria-describedby="motion-help"></label>
+      <p id="motion-help">Limits animations across games, including Dino Run’s walking, wing flaps and balloon drift. Save to apply on this device.</p>
+    </div>
+    <button type="button" id="fullscreen" hidden>Fullscreen</button>
+    <fieldset><legend>Game keys</legend>
+      <p>Choose one letter per action. Arrow keys and Space also work.</p>
+      <label>Left <input name="KeyA" maxlength="1" required pattern="[a-zA-Z]"></label>
+      <label>Right <input name="KeyD" maxlength="1" required pattern="[a-zA-Z]"></label>
+      <label>Up / Jump <input name="KeyW" maxlength="1" required pattern="[a-zA-Z]"></label>
+      <label>Down <input name="KeyS" maxlength="1" required pattern="[a-zA-Z]"></label>
+      <label>Pause <input name="KeyP" maxlength="1" required pattern="[a-zA-Z]"></label>
+    </fieldset>
+    <p role="status"></p>
+    <button class="primary">Save on this device</button>
+  </form>
+</dialog>
+<audio id="music" loop preload="none" src="{% static 'audio/loop.mp3' %}"></audio>
+<audio id="coin" preload="none" src="{% static 'audio/coin.mp3' %}"></audio>
+<audio id="bounce" preload="none" src="{% static 'audio/bounce.mp3' %}"></audio>
+{% if request.resolver_match.url_name == 'Flappy_Bird' %}
+<audio id="gate" preload="auto" src="{% static 'audio/bounce.mp3' %}"></audio>
+{% endif %}
+{% if match_token %}
+<audio id="o-win" preload="auto" src="{% static 'audio/o-win.mp3' %}"></audio>
+<audio id="x-win" preload="auto" src="{% static 'audio/x-win.mp3' %}"></audio>
+<audio id="draw" preload="auto" src="{% static 'audio/draw.mp3' %}"></audio>
+{% elif round_token %}
+<audio id="loss" preload="auto" src="{% static 'audio/loss.mp3' %}"></audio>
+{% if request.resolver_match.url_name == 'neon' %}
+<audio id="life" preload="auto" src="{% static 'audio/life.mp3' %}"></audio>
+{% endif %}
+{% endif %}
+<script src="{% static 'js/preferences.js' %}"></script>

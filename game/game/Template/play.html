@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/play.css' %}">
+{% block game_style %}{% endblock %}
+{% endblock %}
+{% block content %}
+<section class="play">
+  {% csrf_token %}
+  <div class="game-tools">
+    <button id="motion-status" type="button" aria-haspopup="dialog" hidden>Reduce motion on</button>
+    <button id="view-result" hidden>View result</button>
+    <button id="game-fullscreen" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+      <span class="minimize-icon" aria-hidden="true">×</span>
+      <span class="screen-label">Fullscreen</span>
+    </button>
+  </div>
+  <div class="hud">
+    <h1>{% block heading %}{% endblock %}</h1>
+    {% if round_token %}
+    <div class="readout">Score <strong id="score" class="score" aria-live="polite">0</strong></div>
+    <button id="pause" disabled>Pause</button>
+    {% else %}<span id="clock" aria-label="Elapsed time">00:00:00</span>{% endif %}
+  </div>
+  {% if round_token %}
+  <div class="viewport">
+    {% block board %}{% endblock %}
+    <button id="start" class="primary"><svg><use href="#play"/></svg>Start game</button>
+  </div>
+  {% endif %}
+  {% block controls %}{% endblock %}
+  <p class="hint" id="instructions">{% block hint %}{% endblock %}</p>
+  {% if round_token %}
+  <div class="record">
+    <svg><use href="#cup"/></svg>High score
+    <strong data-best="{{ top_score.score|default_if_none:'-1' }}">{% if top_score %}{% firstof top_score.user.username top_score.guest.guest_name "Guest" %} · {{ top_score.score }}{% else %}Be the first{% endif %}</strong>
+    <span id="playerName" hidden>{{ user.username|default:"Guest" }}</span>
+  </div>
+  {% endif %}
+</section>
+<dialog class="game-over-popup" aria-labelledby="result">
+  <button type="button" class="close" aria-label="Close result">×</button>
+  <h2 id="result">Game over</h2>
+  {% if round_token %}<p>Final score <strong id="final-score"></strong></p>{% endif %}
+  <p id="rewards" role="status"></p>
+  <button id="replay" class="primary">Play again</button>
+  <a href="{% url 'home' %}" class="btn">Arcade</a>
+  <a href="{% url 'top_scores' %}" class="btn">Leaderboard</a>
+</dialog>
+{% endblock %}
+{% block scripts %}
+{% if round_token or match_token %}<script src="{% static 'js/scores.js' %}"></script>{% endif %}
+<script src="{% static 'js/play.js' %}"></script>
+{% block game_script %}{% endblock %}
+{% endblock %}

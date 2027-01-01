@@ -1,0 +1,27 @@
+{% extends 'play.html' %}
+{% load static %}
+{% block title %}Neon Breaker{% endblock %}
+{% block heading %}Neon Breaker{% endblock %}
+{% block game_style %}<link rel="stylesheet" href="{% static 'css/neon.css' %}">{% endblock %}
+{% block board %}<canvas class="field" width="640" height="540" aria-label="Neon Breaker board" aria-describedby="instructions">Use left and right to bounce the ball into bricks.</canvas>{% endblock %}
+{% block controls %}
+<div class="breaker-meta"><span id="status" role="status"></span><button id="show-guide">How to play</button></div>
+<dialog id="breaker-guide" aria-labelledby="breaker-title">
+  <form method="dialog">
+    <button value="close" class="close" aria-label="Close instructions">×</button>
+    <h2 id="breaker-title">Neon Breaker</h2>
+    <p>Clear each formation without dropping the ball. Striped bricks take two hits.</p>
+    <p>Move your mouse, drag, or use ← → or <span data-binding="KeyA KeyD">AD</span>. For smoother control, stick to one input at a time.</p>
+    <ul>
+      <li><b>B</b> Break through bricks for 6 seconds</li>
+      <li><b>S</b> Shield against one miss</li>
+      <li><b>W</b> Wider paddle for 10 seconds</li>
+      <li><b>M</b> Multiball, up to five balls</li>
+      <li><b>L</b> Automatic lasers for 7 seconds</li>
+    </ul>
+    <button value="play" class="primary" autofocus>Play</button>
+  </form>
+</dialog>
+{% endblock %}
+{% block hint %}Catch falling letters for power-ups. Chain hits for up to 5× points. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
+{% block game_script %}<script src="{% static 'js/neon.js' %}"></script>{% endblock %}

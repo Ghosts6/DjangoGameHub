@@ -1,0 +1,71 @@
+.play {
+  --width: min(760px, 75svh);
+}
+@media (min-height: 561px) {
+  .game-focus .play {
+    width: min(100%, calc((100dvh - 200px) * 640 / 540));
+  }
+}
+.viewport {
+  touch-action: none;
+  background: radial-gradient(ellipse at 50% 0%, #39125d, #0b112b 80%);
+}
+#status {
+  color: var(--accent);
+  font-weight: bold;
+}
+@media (max-width: 450px) {
+  .hud h1 {
+    font-size: 19px;
+  }
+  .hud {
+    gap: 6px;
+  }
+}
+.breaker-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: left;
+}
+#show-guide {
+  flex: none;
+  padding: 0 10px;
+  font-size: 14px;
+}
+#breaker-guide {
+  text-align: left;
+  width: min(92vw, 460px);
+}
+#breaker-guide p {
+  line-height: 1.45;
+  margin-top: 12px;
+}
+#breaker-guide ul {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin: 18px 0;
+}
+#breaker-guide b {
+  display: inline-grid;
+  place-items: center;
+  color: #14192b;
+  background: var(--accent);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+#breaker-guide .primary {
+  width: 100%;
+}
+@media (max-height: 560px) {
+  .breaker-meta {
+    flex-direction: column;
+  }
+}

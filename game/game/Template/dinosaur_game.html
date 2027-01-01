@@ -1,32 +1,40 @@
+{% extends 'play.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon/favicon-16x16.png'%}">
-    <link rel="manifest" href="/site.webmanifest">
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-    <link rel="stylesheet" href="{% static 'css/dinosaur_game.css'%}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="msapplication-TileColor" content="#603cba">
-    <meta name="theme-color" content="#ffffff">   
-    <title>Dinosaur-Game</title>
-</head>
-<body>
-    {% csrf_token %}
-    <div id="clock" class="clock">00:00:00</div>
-    <a href="/">
-        <img src="{% static 'img/logo.png'%}" alt="Your Logo" class="logo">
-    </a>
-    <div id="particles-js"></div>
-    <h1>T-Rex Chrome Dino Game</h1>
-    <div class="game"> 
-        <div id="score" class="score">Score: 0</div>
-        <div class="character dino jump"></div>
-        <div class="character cactus"></div>    
-    </div>
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script src="{% static 'js/dinosaur_game.js'%}"></script>
-</body>
-</html>
+{% block title %}Dino Run{% endblock %}
+{% block heading %}Dino Run{% endblock %}
+{% block game_style %}<link rel="stylesheet" href="{% static 'css/dinosaur_game.css' %}">{% endblock %}
+{% block board %}
+<div class="game field" role="img" aria-label="Dino Run playfield" aria-describedby="instructions">
+  <div class="sky"></div>
+  <div class="orbit" aria-hidden="true">
+    <span class="sun"></span>
+    <span class="moon"></span>
+  </div>
+  <svg class="balloon" viewBox="0 0 100 140" aria-hidden="true">
+    <defs>
+      <radialGradient id="silk" cx=".32" cy=".23" r=".8">
+        <stop stop-color="#fff" stop-opacity=".55"/>
+        <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#271235" stop-opacity=".46"/>
+      </radialGradient>
+      <path id="canopy" d="M50 4C19 4 4 25 4 48C4 73 28 89 39 105H61C72 89 96 73 96 48C96 25 81 4 50 4Z"/>
+    </defs>
+    <path d="M38 101L42 122M62 101L58 122M46 102V122M54 102V122" stroke="#4c3044" stroke-width="2"/>
+    <use href="#canopy" fill="var(--fabric)"/>
+    <path fill="#fff1c8" d="M50 4C9 9 6 58 42 105H58C94 58 91 9 50 4"/>
+    <path fill="var(--stripe)" d="M50 4C28 8 30 64 46 105H54C70 64 72 8 50 4"/>
+    <path d="M12 30Q50 15 88 30M18 74Q50 84 82 74" stroke="#fff4cb" stroke-width="3"/>
+    <use href="#canopy" fill="url(#silk)" stroke="#411830" stroke-opacity=".35"/>
+    <path d="M38 101H62L60 108H40Z" fill="var(--stripe)"/>
+    <path d="M50 106Q41 117 50 119Q59 117 50 106" fill="#ffdf76"/>
+    <path d="M38 120H62L59 135H41Z" fill="#bb6836" stroke="#502937" stroke-width="2"/>
+    <path d="M38 121H62M44 126H56" stroke="#ffbc66" stroke-width="3"/>
+  </svg>
+  <div class="dino"></div>
+</div>
+{% endblock %}
+{% block controls %}
+  <button id="enable-dino-motion" type="button" hidden>Enable Dino animations</button>
+{% endblock %}
+{% block hint %}Tap the board or press Space, ↑ or <span data-binding="KeyW">W</span> to jump over cacti and low birds. High birds and balloons are safe. Speed increases every 2 seconds. Press <span data-binding="KeyP">P</span> to pause.{% endblock %}
+{% block game_script %}<script src="{% static 'js/dinosaur_game.js' %}"></script>{% endblock %}

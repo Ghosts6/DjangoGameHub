@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Daily challenge{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/progress.css' %}">{% endblock %}
+{% block content %}
+<div class="panel mission {{ game }}">
+  <div class="eyebrow">{{ today|date:"M j" }} · Daily challenge</div>
+  <h1>{{ name }}</h1>
+  <p>Score {{ target }} in one round for {{ bonus }} XP. Resets at midnight UTC.</p>
+  {% if user.is_authenticated %}
+    <strong>{% if complete %}★ Completed{% else %}Best today {{ best }} / {{ target }}{% endif %} · {{ streak }} day streak</strong>
+    <progress value="{{ best }}" max="{{ target }}" aria-label="Challenge progress"></progress>
+    <form method="post" action="{% url 'home' %}">{% csrf_token %}<button class="primary" name="selected_game" value="{{ game }}">Play {{ name }}</button></form>
+  {% else %}<a class="btn primary" href="{% url 'home' %}#login">Sign in to earn XP</a>{% endif %}
+</div>
+<div class="columns">
+  <section><h2>Today’s top scores</h2>
+    {% for row in daily_rows %}<div class="stat">#{{ forloop.counter }} {% firstof row.user.username row.guest.guest_name "Guest" %}<b>{{ row.score }}</b></div>
+    {% empty %}<p>Set today’s first score.</p>{% endfor %}
+  </section>
+  <section><h2>Weekly leaders</h2><p>Challenges completed since Monday UTC</p>
+    {% for row in weekly %}<div class="stat">#{{ forloop.counter }} {{ row.user__username }}<b>{{ row.total }}</b></div>
+    {% empty %}<p>No completions yet this week.</p>{% endfor %}
+  </section>
+  {% if user.is_authenticated %}
+  <section><h2>Last seven days</h2>
+    {% for day,title,goal,done in history %}<div class="stat"><small>{{ day|date:"M j" }}</small>{{ title }} · {{ goal }}<b>{% if done %}Done{% else %}—{% endif %}</b></div>{% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
