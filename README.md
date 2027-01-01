@@ -62,6 +62,6 @@ Open the local URL printed by Django. To run the tests, stop the development ser
 
 ### Optional settings
 
-- **Akinator** requires `OPENAI_API_KEY`, a compatible Chat Completions model in `OPENAI_MODEL` and a positive `AI_DAILY_LIMIT`. Sign in to play. The daily limit counts model requests across all players, including failed attempts. The opening question uses no API quota. A request limit does not cap spending.
+- **Akinator** requires `OPENAI_API_KEY`, a Chat Completions model with strict JSON Schema support in `OPENAI_MODEL` and a positive `AI_DAILY_LIMIT`. Sign in to play. The daily limit counts model requests across all players, including failed attempts. A temporary failure can trigger one retry, which also counts toward the limit. The opening question uses no API quota. A request limit does not cap spending.
 - **Footer** accepts a public HTTPS GitHub profile URL in `DEVELOPER_URL`.
 - **Django admin** is available locally after you run `python manage.py createsuperuser` from the `game` directory.

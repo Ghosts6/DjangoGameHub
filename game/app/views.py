@@ -239,17 +239,20 @@ def akinator(request):
         reply = ai.opening_question(request.session.get("ai_opener"))
         request.session["ai_opener"] = reply
     else:
-        if not ai.reserve_call():
+        reply = ai.request_turn(history)
+        if reply is None:
             return JsonResponse(
                 {"error": "Daily game budget reached. Try again after midnight UTC."},
                 status=429,
             )
 
-        reply = ai.next_question(history)
     is_guess = reply.startswith("GUESS:")
     text = reply.removeprefix("GUESS:").strip()
-    if not ai.valid_reply(reply):
-        return JsonResponse({"error": "No valid response. Please retry."}, status=502)
+    if not reply:
+        return JsonResponse(
+            {"error": "Akinator couldn’t finish this turn. Your answer wasn’t saved. Please try again."},
+            status=503,
+        )
     if answer == "start_game":
         request.session["ai_match"] = [str(uuid.uuid4()), time.time()]
     request.session["ai_history"] = [*history, {"role": "assistant", "content": reply}]

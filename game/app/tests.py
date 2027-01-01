@@ -1,7 +1,7 @@
 import json
 import secrets
 from ipaddress import IPv6Address
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from xml.etree.ElementTree import fromstring
 
 from django.contrib.auth.models import User
@@ -117,11 +117,13 @@ class HubTests(TestCase):
     def test_ai_provider_failure(self, ask):
         self.client.force_login(User.objects.create_user(self.name))
         with self.settings(
-            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=2
         ):
             self.answer("start_game")
             original = self.client.session["ai_history"]
-            self.assertEqual(self.answer("no").status_code, 502)
+            with self.assertLogs("app.akinator"):
+                self.assertEqual(self.answer("no").status_code, 503)
+            self.assertEqual(ask.call_count, 2)
             self.assertEqual(original, self.client.session["ai_history"])
 
     def start_round(self):
@@ -327,7 +329,7 @@ class HubTests(TestCase):
                 self.assertEqual(self.answer(value).status_code, 400)
             self.assertEqual(self.answer("start_game", model="other").status_code, 400)
             ask.assert_not_called()
-            ask.side_effect = [
+            invalid = [
                 "<b>bad?</b>",
                 "GUESS: ",
                 "A? B?",
@@ -335,8 +337,10 @@ class HubTests(TestCase):
             ]
             self.assertEqual(self.answer("start_game").status_code, 200)
             history = self.client.session["ai_history"]
-            for _ in range(4):
-                self.assertEqual(self.answer("no").status_code, 502)
+            for reply in invalid:
+                ask.return_value = reply
+                with self.assertLogs("app.akinator"):
+                    self.assertEqual(self.answer("no").status_code, 503)
                 self.assertEqual(self.client.session["ai_history"], history)
 
     @patch("app.akinator.next_question", return_value="Is it real?")
@@ -477,3 +481,57 @@ class HubTests(TestCase):
             page = self.client.get(path)
             self.assertContains(page, 'name="robots" content="noindex"')
             self.assertNotContains(page, 'rel="canonical"')
+
+    @patch("app.akinator.OpenAI")
+    def test_ai_structured_retry_counts_both_calls_and_saves_one_answer(self, provider):
+        from .models import DailyAIUsage
+
+        self.client.force_login(User.objects.create_user(self.name))
+        create = provider.return_value.__enter__.return_value.chat.completions.create
+        create.side_effect = [
+            Mock(choices=[Mock(finish_reason="length", message=Mock(refusal=None))]),
+            Mock(
+                choices=[
+                    Mock(
+                        finish_reason="stop",
+                        message=Mock(
+                            refusal=None,
+                            content='{"kind":"question","text":"Can they fly?"}',
+                        ),
+                    )
+                ]
+            ),
+        ]
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=2
+        ):
+            self.answer("start_game")
+            with self.assertLogs("app.akinator"):
+                self.assertEqual(
+                    self.answer("yes").json(), {"question": "Can they fly?"}
+                )
+            self.assertEqual(DailyAIUsage.objects.get().calls, 2)
+            self.assertEqual(len(self.client.session["ai_history"]), 4)
+            self.assertTrue(
+                create.call_args.kwargs["response_format"]["json_schema"]["strict"]
+            )
+            self.assertEqual(self.answer("no").status_code, 429)
+            self.assertEqual(create.call_count, 2)
+
+    @patch("app.akinator.next_question")
+    def test_retry_respects_last_budget_slot(self, ask):
+        from openai import APIConnectionError
+
+        self.client.force_login(User.objects.create_user(self.name))
+        ask.side_effect = APIConnectionError(
+            message="private detail", request=Mock(headers={})
+        )
+        with self.settings(
+            OPENAI_API_KEY=secrets.token_hex(), OPENAI_MODEL="mock", AI_DAILY_LIMIT=1
+        ):
+            self.answer("start_game")
+            with self.assertLogs("app.akinator") as logs:
+                self.assertEqual(self.answer("yes").status_code, 429)
+            self.assertNotIn("private detail", str(logs.output))
+            self.assertEqual(ask.call_count, 1)
+            self.assertEqual(len(self.client.session["ai_history"]), 2)

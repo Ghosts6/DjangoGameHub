@@ -210,11 +210,21 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
         body: JSON.stringify({ answer }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
+      }).catch(() => null);
+      if (!response) {
         akinatorQuestion.textContent = previous;
-        error.textContent = data.error || 'Please try again.';
+        error.textContent = 'Couldn’t reach GameHub. Check your connection and try again.';
+        return;
+      }
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !(data?.question || data?.guess || data?.success)) {
+        akinatorQuestion.textContent = previous;
+        const fallback = response.status === 403
+          ? 'Your session may have expired. Refresh the page and sign in again.'
+          : response.status === 429
+            ? 'Too many requests. Please wait a minute and try again.'
+            : 'Akinator is temporarily unavailable. Please try again.';
+        error.textContent = data?.error || fallback;
       } else if (data.success) {
         stopStopwatch();
         guessArea.style.display = 'none';
@@ -226,9 +236,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (answer === 'start_game') startStopwatch();
         updateUI(data);
       }
-    } catch {
-      akinatorQuestion.textContent = previous;
-      error.textContent = 'Connection failed. Please try again.';
     } finally {
       akinatorQuestion.removeAttribute('aria-busy');
       controls.forEach((button) => (button.disabled = false));

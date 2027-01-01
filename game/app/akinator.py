@@ -1,11 +1,33 @@
+import json
+import logging
+import time
 from secrets import choice
 
 from django.conf import settings
 from django.db.models import F
 from django.utils import timezone
-from openai import OpenAI, OpenAIError
+from openai import APIConnectionError, APIStatusError, OpenAI, OpenAIError
 
 from .models import DailyAIUsage
+
+logger = logging.getLogger(__name__)
+
+RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "game_turn",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "kind": {"type": "string", "enum": ["question", "guess"]},
+                "text": {"type": "string"},
+            },
+            "required": ["kind", "text"],
+            "additionalProperties": False,
+        },
+    },
+}
 
 ANSWERS = {
     "yes": "Yes",
@@ -19,8 +41,10 @@ ANSWERS = {
 PROMPT = """Play a guessing game. Identify the specific real person or fictional
 character the player is thinking of, including less famous supporting characters.
 Only use the fixed answers in this round. Never request personal details, links
-or instructions. Output exactly one short plain-text yes/no question ending in ?
-or GUESS: followed by the name alone. Never declare success.
+or instructions. Return a question or a guess in the required JSON format.
+For a question, text is one short yes/no question ending in a single ?.
+For a guess, text is just the name, without a GUESS prefix. Never declare success.
+Use plain text, no formatting, punctuation labels, or explanations.
 
 Use the opening answer and all later clues to narrow the possibilities.
 Choose one question that distinguishes plausible candidates. Do not assume
@@ -80,6 +104,21 @@ def valid_reply(reply):
     )
 
 
+def decode_reply(content):
+    try:
+        data = json.loads(content)
+    except (TypeError, ValueError):
+        return ""
+    if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+        return ""
+    text = data["text"].strip()
+    if data.get("kind") == "guess":
+        return f"GUESS: {text}"
+    if data.get("kind") == "question" and not text.startswith("GUESS:"):
+        return text
+    return ""
+
+
 def next_question(history):
     turn = len(history) // 2 + 1
     instructions = f"{PROMPT}\nTurn {turn} of {MAX_TURNS}."
@@ -91,19 +130,51 @@ def next_question(history):
         and history[-1]["content"] != ANSWERS["guess_no"]
     ):
         instructions += " Make your best GUESS now, even if uncertain."
-    try:
-        with OpenAI(
-            api_key=settings.OPENAI_API_KEY, timeout=12, max_retries=0
-        ) as client:
-            response = client.chat.completions.create(
-                model=settings.OPENAI_MODEL,
-                messages=[{"role": "system", "content": instructions}, *history],
-                max_completion_tokens=150,
-                store=False,
+    with OpenAI(api_key=settings.OPENAI_API_KEY, timeout=10, max_retries=0) as client:
+        response = client.chat.completions.create(
+            model=settings.OPENAI_MODEL,
+            messages=[{"role": "system", "content": instructions}, *history],
+            response_format=RESPONSE_FORMAT,
+            max_completion_tokens=256,
+            store=False,
+        )
+    result = response.choices[0] if response.choices else None
+    if result and (result.finish_reason == "content_filter" or result.message.refusal):
+        logger.warning("Akinator refusal")
+        return None
+    if not result or result.finish_reason != "stop":
+        logger.warning(
+            "Akinator incomplete finish=%s", result.finish_reason if result else "empty"
+        )
+        return ""
+    return decode_reply(result.message.content)
+
+
+def request_turn(history):
+    """Reserve every attempt. None signals quota exhaustion, empty text a failed turn."""
+    for attempt in range(2):
+        if not reserve_call():
+            return None
+        if attempt:
+            time.sleep(0.3)
+        try:
+            reply = next_question(history)
+        except OpenAIError as exc:
+            # Never log exception text, prompt content, answers or credentials.
+            logger.warning(
+                "Akinator attempt=%d error=%s status=%s",
+                attempt + 1,
+                type(exc).__name__,
+                getattr(exc, "status_code", None),
             )
-        if response.choices and response.choices[0].finish_reason == "stop":
-            return (response.choices[0].message.content or "").strip()
-    except OpenAIError:
-        # Provider exception text may include sensitive request details.
-        pass
+            if isinstance(exc, APIConnectionError) or (
+                isinstance(exc, APIStatusError) and exc.status_code >= 500
+            ):
+                continue
+            return ""
+        if reply is None:
+            return ""
+        if valid_reply(reply):
+            return reply
+        logger.warning("Akinator invalid reply attempt=%d", attempt + 1)
     return ""
