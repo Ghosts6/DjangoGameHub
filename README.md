@@ -1,6 +1,12 @@
 # GameHub
 
-Play six browser games with keyboard, mouse or touch controls. The project uses Django, SQLite or PostgreSQL, HTML, CSS and JavaScript.
+Play six browser games with a keyboard, mouse or touchscreen. Jump into five games as a guest, or sign in to play Akinator, earn XP and track your best runs.
+
+**[Full demo · 4:36](Doc/Demo/GameHub.mp4)** · [One-minute highlights](Doc/Demo/Highlights.mp4) · [Run locally](#run-locally)
+
+[![GameHub arcade showing the featured Snake game. Open the full demo.](Doc/Demo/Arcade.webp)](Doc/Demo/GameHub.mp4)
+
+The walkthrough starts with account creation and gameplay across all six games. At **2:16**, the Legacy title card introduces the original silent recording. If GitHub doesn't show a player, choose **Download raw file** to watch the MP4.
 
 ## Games
 
@@ -13,58 +19,49 @@ Play six browser games with keyboard, mouse or touch controls. The project uses 
 
 ## Player features
 
-Guests can play all games except Akinator. Sign in before a round to earn XP. Open the account menu for your profile, playtime, personal bests, global ranks and recent rounds. Profiles are private until you enable sharing. Ranked names remain visible. Scores recorded before activity tracking count toward personal bests but have no duration or recent activity timestamp.
+Open **My profile** from the account menu to see your playtime, personal bests, global ranks and recent rounds. Profiles are private until you enable sharing. Leaderboards always show ranked names.
 
 - **Achievements** award XP once per badge. Every 250 XP adds a level. First Steps and Champion unlock new avatars.
 - **Daily challenges** rotate at midnight UTC. Meet the target in one round for 75 XP once per day. Daily rankings show the best scores for that game. Weekly standings count challenge days completed since Monday UTC. Your profile links to your streak and the previous seven days.
 - **Arcade settings** store independent sound and music levels, reduced motion and custom game keys in your browser. Music starts muted. Fullscreen is available in supporting browsers.
 
-## ⚙️ Setup and Installation:
+## Built with
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/Ghosts6/DjangoGameHub.git
-    cd DjangoGameHub
-    ```
-2.  **Create a virtual environment and activate it:**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate
-    ```
-3.  **Install dependencies**
+| Component | Tools |
+| --- | --- |
+| Game controls and rendering | JavaScript, HTML Canvas, SVG and CSS |
+| Accounts, sessions and scoring | Python and Django 5.2 |
+| Data storage | SQLite by default, or PostgreSQL with Psycopg |
+| Character guessing | Local questions and the optional OpenAI Python SDK |
 
-    Use Python 3.12. The direct dependencies are listed in `requirements.in` and their resolved versions are pinned in `requirements.txt`.
+## Run locally
 
-    ```bash
-    python -m pip install -r requirements.txt
-    ```
-4.  **Configure local settings**
+Use Python 3.12. The commands below assume a fresh checkout and a POSIX shell.
 
-    Copy `.env.example` to `.env` in the repository root for a new checkout. Keep any existing local settings.
+```bash
+git clone https://github.com/Ghosts6/DjangoGameHub.git
+cd DjangoGameHub
+python3.12 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+cp -n .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
 
-    - Generate a fresh `SECRET_KEY` using the command in the template.
-    - Set `ALLOWED_HOSTS` to the local address you open in your browser, without its port.
-    - Set `DEBUG=True` for local development so Django serves the game assets.
-    - Optional: set `DEVELOPER_URL` to your public HTTPS GitHub profile URL for the footer.
-    - Akinator is off by default. To opt in, set `OPENAI_API_KEY`, a Chat Completions model in `OPENAI_MODEL`, and a positive `AI_DAILY_LIMIT` for all players combined. Sign in to play. The limit counts model requests, including failed attempts, and does not cap spending. A budget of 300 allows ten full 30-turn rounds. Short windows limit each account to 40 turns and six starts per minute and each network peer to 100 turns per minute per cache instance.
+Paste the generated value into `SECRET_KEY` in the root `.env` file. Set `ALLOWED_HOSTS` to the local host you'll open in the browser, without the port. Keep `DEBUG=True` and `REQUIRE_HTTPS=False` for local HTTP development.
 
-    Django creates a local SQLite database during migration by default. For PostgreSQL, create an empty local database and set `PGDATABASE` to its name. The driver reads the standard libpq connection variables. Verify the database selection before migrating.
+Django uses SQLite unless `PGDATABASE` is set. To use PostgreSQL, create an empty local database and set `PGDATABASE` to its name. Psycopg reads the standard libpq connection variables. Check the selected database before running migrations.
 
-5.  **Run database migrations:**
-    ```bash
-    python game/manage.py migrate
-    ```
-6.  **Create a superuser (optional):**
-    ```bash
-    python game/manage.py createsuperuser
-    ```
-7.  **Run the development server:**
-    ```bash
-    python game/manage.py runserver
-    ```
-    The application will be available at `http://127.0.0.1:8000/`.
+```bash
+cd game
+python manage.py migrate
+python manage.py runserver
+```
 
-## Earlier gameplay demo
+Open the local URL printed by Django. To run the tests, stop the development server and run `python manage.py test` from the same directory.
 
-[Demo.webm](https://github.com/user-attachments/assets/01c084d7-cb3e-46f3-a35e-2e648e665d18)
+### Optional settings
 
+- **Akinator** requires `OPENAI_API_KEY`, a compatible Chat Completions model in `OPENAI_MODEL` and a positive `AI_DAILY_LIMIT`. Sign in to play. The daily limit counts model requests across all players, including failed attempts. Local questions use no API quota. A request limit does not cap spending.
+- **Footer** accepts a public HTTPS GitHub profile URL in `DEVELOPER_URL`.
+- **Django admin** is available locally after you run `python manage.py createsuperuser` from the `game` directory.
