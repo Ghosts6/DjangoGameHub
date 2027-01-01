@@ -18,7 +18,12 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import (
+    require_GET,
+    require_http_methods,
+    require_POST,
+    require_safe,
+)
 
 from . import akinator as ai
 from .form import UserForm
@@ -81,7 +86,7 @@ GAMES = {
 }
 
 
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "HEAD", "POST"])
 def home(request):
     if request.method == "POST":
         selection = request.POST.get("selected_game")
@@ -353,7 +358,7 @@ def top_scores(request):
     )
 
 
-@require_GET
+@require_safe
 def daily(request):
     today = timezone.localdate()
     game, target = challenge(today)

@@ -466,6 +466,7 @@ class HubTests(TestCase):
             [absolute(path) for path in paths],
         )
         for path in paths:
+            self.assertEqual(self.client.head(path, secure=True).status_code, 200)
             page = self.client.get(path + "?ref=share", secure=True)
             self.assertContains(page, f'rel="canonical" href="{absolute(path)}"')
             self.assertContains(page, 'property="og:image" content="https://')
